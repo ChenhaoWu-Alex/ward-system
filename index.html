@@ -288,7 +288,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2));
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
 const md = d => (d || '').slice(5).replace('-', '/');
-const APP_VER = '2.11.0';
+const APP_VER = '2.11.3';
 function cyrb53(str, seed = 0){ let h1=0xdeadbeef^seed, h2=0x41c6ce57^seed;
   for(let i=0,ch;i<str.length;i++){ ch=str.charCodeAt(i); h1=Math.imul(h1^ch,2654435761); h2=Math.imul(h2^ch,1597334677); }
   h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
@@ -564,6 +564,7 @@ function renderNotes(){
     if(!type) return toast('先在左侧选「心得」或「指导意见」再记');
     const n = { id:uid(), dept, type, text:txt, createdAt:Date.now() };
     await txPut('notes', n); state.notes.push(n); state.lastDept = dept;
+    if(deptSel.value==='__new') state.noteDeptFilter = dept; // 记入新科室后列表立即跟随，避免"记了看不见"
     await markChange(); renderNotes(); toast('已记下（'+noteTypeLabel(n.type)+'）');
   };
   $('#nt-add').onclick = add;
@@ -575,9 +576,15 @@ function renderNotes(){
   const typeSel = $('#nt-type');
   typeSel.onchange = ()=>{
     const draft = $('#nt-txt').value;
+    const ds = $('#nt-dept-sel');
+    const newDept = (ds && ds.value==='__new') ? $('#nt-dept-new').value : null; // 新科室名跨重建保留
     state.noteFilter = typeSel.value;
     renderNotes();
     if(draft) $('#nt-txt').value = draft;
+    if(newDept!==null){
+      const ds2=$('#nt-dept-sel'), row2=$('#nt-dept-new-row'), inp2=$('#nt-dept-new');
+      if(ds2){ ds2.value='__new'; if(inp2) inp2.value=newDept; if(row2) row2.style.display='block'; }
+    }
   };
   el.querySelectorAll('[data-op=edit]').forEach(b=>{
     b.onclick = ()=>{
@@ -689,19 +696,24 @@ function notesImportSheet(){
         const raw = ta.value.trim();
         if(!raw) return toast('先粘贴原始总结');
         const btn = el.querySelector('#imp-ai');
-        btn.textContent = 'AI 整理中…'; btn.disabled = true;
+        const long = raw.length > 2500;
+        btn.textContent = 'AI 整理中…（长文本可能要 1–3 分钟，别关弹层）'; btn.disabled = true;
         try{
           const out = await callChat([
             {role:'system', content:'你是临床记录整理助手。把用户的原始总结拆分成多条独立的临床记录，只输出一个 JSON 数组，每项形如 {"type":"note"或"advice","text":"记录内容"}。type 判断：上级指示/需要执行的事项（含病历书写、医嘱、安排）=advice；经验/流程/知识点=note。text 用 Markdown：第一行 **结论/主题**，随后 - 要点列表；一条只讲一个主题；内容忠实原文，不要编造。'},
             {role:'user', content: raw}
-          ], aiModels().chat, 0.2);
+          ], aiModels().chat, 0.2, null, null, 240000);
           const items = extractJSON(out);
           if(!Array.isArray(items) || !items.length) throw new Error('AI 没有拆出内容');
           ta.value = items.map(it=>'【'+(it.type==='advice'?'指导意见':'心得')+'】'+String(it.text||'').trim()).join('\n\n');
           upd();
           btn.textContent = '🤖 重新整理'; btn.disabled = false;
         }catch(err){
-          el.querySelector('#imp-err').textContent = 'AI 整理失败：'+err.message+'（也可以手动加【心得】/【指导意见】标记后直接导入）';
+          const aborted = err && (err.name==='AbortError' || /abort/i.test(String(err.message)));
+          const reason = aborted
+            ? '请求等了 4 分钟没有返回（内容太长模型处理不完，或网络/模型服务波动）。建议：①把总结分成两半分两次整理；②到 Provider 换更快的模型；③稍后重试'
+            : err.message;
+          el.querySelector('#imp-err').textContent = 'AI 整理失败：'+reason+'（也可以手动加【心得】/【指导意见】标记后直接导入）';
           btn.textContent = '🤖 AI 整理拆分'; btn.disabled = false;
         }
       };
@@ -1300,12 +1312,27 @@ function exportExcel(){
 }
 /* --- Word：HTML 兼容格式 .doc，Word/WPS 直接打开，A4 可打印 --- */
 function wesc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
-/* 轻量 Markdown 渲染（安全：先转义再转换，只注入自有 <b> 标签）：
- * 支持 # 标题 / - 或 · 列表 / **加粗** / 换行；心得与指导意见可读化用 */
+/* 轻量 Markdown 渲染（安全：先转义再转换，只注入自有标签）：
+ * 支持 # 标题 / - 或 · 列表 / **加粗** / | 表格 | / 换行；心得与指导意见可读化用 */
 function mdRender(s){
   const lines = wesc(s).split('\n');
   const out = [];
-  for(const ln of lines){
+  const cells = ln => ln.trim().replace(/^\|/,'').replace(/\|$/,'').split('|').map(c=>c.trim());
+  const isRow = ln => /^\s*\|/.test(ln);
+  const isSep = ln => { const cs = cells(ln); return cs.length>0 && cs.some(c=>/^:?-+:?$/.test(c)) && cs.every(c=>/^:?-+:?$/.test(c)||c===''); };
+  const fmt = c => c.replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+  for(let i=0;i<lines.length;i++){
+    const ln = lines[i];
+    if(isRow(ln) && i+1<lines.length && isSep(lines[i+1])){
+      const head = cells(ln).map(c=>'<th style="background:#e8f2ef">'+fmt(c)+'</th>').join('');
+      const rows = [];
+      i += 2;
+      while(i<lines.length && isRow(lines[i])){ rows.push(cells(lines[i])); i++; }
+      i--;
+      const tb = rows.map(r=>'<tr>'+r.map(c=>'<td>'+fmt(c)+'</td>').join('')+'</tr>').join('');
+      out.push('<div style="overflow-x:auto"><table border="1" cellpadding="4" style="border-collapse:collapse;font-size:12px;margin:4px 0;max-width:100%"><tr>'+head+'</tr>'+tb+'</table></div>');
+      continue;
+    }
     const h = ln.match(/^#{1,4}\s+(.*)/);
     if(h){ out.push('<b style="font-size:13px">'+h[1]+'</b>'); continue; }
     const li = ln.match(/^\s*[-*·]\s+(.*)/);
@@ -1822,9 +1849,9 @@ const AI_PROVIDERS = [
     base:'', asrUrl:'', chat:[], vision:[], asr:[] },
 ];
 function provById(id){ return AI_PROVIDERS.find(p=>p.id===id) || null; }
-async function callChat(messages, model, temperature, keyOverride, baseOverride){
+async function callChat(messages, model, temperature, keyOverride, baseOverride, timeoutMs){
   const ctrl = new AbortController();
-  const tm = setTimeout(()=>ctrl.abort(), 90000);
+  const tm = setTimeout(()=>ctrl.abort(), timeoutMs || 90000);
   try{
     const r = await fetch((baseOverride || aiModels().base) + '/chat/completions', {
       method:'POST',
