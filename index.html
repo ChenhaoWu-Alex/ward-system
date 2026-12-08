@@ -288,7 +288,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2));
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
 const md = d => (d || '').slice(5).replace('-', '/');
-const APP_VER = '2.11.4';
+const APP_VER = '2.13.0';
 function cyrb53(str, seed = 0){ let h1=0xdeadbeef^seed, h2=0x41c6ce57^seed;
   for(let i=0,ch;i<str.length;i++){ ch=str.charCodeAt(i); h1=Math.imul(h1^ch,2654435761); h2=Math.imul(h2^ch,1597334677); }
   h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
@@ -415,10 +415,11 @@ function renderWard(){
     <button class="ent" id="ent-notes">💡 速记</button>
   </div>`;
   if(!pts.length && !outs.length){
-    h += `<div class="empty"><div class="big">🛏️</div>还没有患者<br>点右上角 ＋ 建第一位管床患者</div>`;
+    h += `<div class="sect"><span>还没有患者</span><span class="link" id="ward-bulk">📋 批量建床（粘贴 HIS 列表）</span></div>`;
+    h += `<div class="empty"><div class="big">🛏️</div>还没有患者<br>点右上角 ＋ 一位一位建，或点上方「批量建床」整排粘贴</div>`;
   }
   if(pts.length){
-    h += `<div class="sect"><span>${curDept()?esc(curDept())+' · ':''}在院 ${pts.length} 人</span><span class="link" id="ward-dept">${curDept()?'切换科室':'设置科室'}</span></div>`;
+    h += `<div class="sect"><span>${curDept()?esc(curDept())+' · ':''}在院 ${pts.length} 人</span><span><span class="link" id="ward-bulk" style="margin-right:14px">📋 批量建床</span><span class="link" id="ward-dept">${curDept()?'切换科室':'设置科室'}</span></span></div>`;
     h += pts.map(ptCard).join('');
   }
   if(outs.length){
@@ -428,6 +429,7 @@ function renderWard(){
   $('#view-ward').innerHTML = h;
   const tg = $('#toggle-out'); if(tg) tg.onclick = ()=>{ state.showOut=!state.showOut; renderWard(); };
   const wd = $('#ward-dept'); if(wd) wd.onclick = deptSheet;
+  const wb = $('#ward-bulk'); if(wb) wb.onclick = bulkPatientSheet;
   $('#view-ward').querySelectorAll('.pt').forEach(el=>{
     el.onclick = ()=> openPatient(el.dataset.id);
   });
@@ -1394,10 +1396,14 @@ function openPatient(id){
   const p = ptById(id); if(!p) return;
   state.cur = id;
   $('#p-title').textContent = ptName(p);
+  const demo = [p.sex, p.age, p.mrn?('病历号 '+p.mrn):'', p.caseNo?('病案号 '+p.caseNo):''].filter(Boolean).join(' · ');
+  const risk = [p.vte?('VTE '+p.vte):'', p.bleed?('出血 '+p.bleed):''].filter(Boolean).join(' ｜ ');
   $('#p-meta').innerHTML =
     `${p.diagnosis?`<div>诊断：${esc(p.diagnosis)}</div>`:''}` +
     `${p.surgery?`<div>手术：${esc(p.surgery)}</div>`:''}` +
+    `${demo?`<div>${esc(demo)}</div>`:''}` +
     `${p.admission?`<div>入科：${md(p.admission)}</div>`:''}` +
+    `${risk?`<div>${esc(risk)}</div>`:''}` +
     `${p.status==='转科'&&p.transDept?`<div style="color:var(--c-danger)">转往：${esc(p.transDept)}</div>`:''}`;
   state.pTab='ov';
   $('#p-seg').querySelectorAll('button').forEach(b=>b.classList.toggle('on', b.dataset.pt==='ov'));
@@ -1737,6 +1743,177 @@ function patientSheet(existId, noteOnly){
     }});
 }
 
+/* ================= 批量建床：粘贴 HIS 病人列表，批量建档 ================= */
+/* 解析粘贴文本 → 患者行数组。带表头（按列名对位）或不带（按 HIS 列顺序：病区 床号 姓名 性别 年龄
+   入院日期 病历号 病案号 诊断 VTE风险 出血风险）；列分隔优先制表符，其次 2 个以上空格，
+   最后按单个空格拆（中文临床文本几乎无空格，安全） */
+function parsePatientTable(text){
+  // 只删行尾空白和 BOM：行首的制表符是列对位的一部分（首列空的行，删了会整行左移）
+  const lines = String(text||'').split(/\r?\n/).map(l=>l.replace(/^\uFEFF/,'').replace(/\s+$/,'')).filter(l=>l.trim());
+  if(!lines.length) return { rows:[], error:'没有可解析的内容' };
+  const splitRow = l => {
+    if(l.includes('\t')) return l.split('\t').map(s=>s.trim());   // 单个制表符切分：连续制表符=空字段，必须保留，否则整行左移
+    let c = l.split(/\s{2,}/).map(s=>s.trim());
+    if(c.length>=3) return c;
+    return l.split(/\s+/).map(s=>s.trim());
+  };
+  let rows = lines.map(splitRow);
+  let map = null;
+  const H = rows[0].map(s=>String(s).replace(/\s/g,''));
+  const findKey = names => H.findIndex(h => names.some(n => h.includes(n)));
+  if(H.some(h=>h.includes('床号')) && H.some(h=>h.includes('姓名'))){
+    map = { bed:findKey(['床号']), name:findKey(['姓名']), sex:findKey(['性别']), age:findKey(['年龄']),
+      admit:findKey(['入院日期','入科日期']), mrn:findKey(['病历号']), caseNo:findKey(['病案号']),
+      dx:findKey(['诊断']), vte:findKey(['VTE']), bleed:findKey(['出血']) };
+    rows = rows.slice(1);
+  }
+  const clean = s => String(s||'').replace(/\u00a0/g,' ').trim();
+  const pts = [];
+  for(const r of rows){
+    const g = (k,pos) => map ? (map[k]>=0 ? clean(r[map[k]]) : '') : clean(r[pos]);
+    const bed   = map ? g('bed',1)    : clean(r[1]);
+    const name  = map ? g('name',2)   : clean(r[2]);
+    if(!bed && !name) continue;
+    if(!name) continue;                                              // 只有床号没有姓名的行不是病人行
+    if(!/[\u4e00-\u9fa5A-Za-z]{2,}/.test(name)) continue;            // 杂行（如"共 3 条"拆出来的碎片）
+    const sex   = map ? g('sex',3)    : clean(r[3]);
+    const age   = map ? g('age',4)    : clean(r[4]);
+    const admit = map ? g('admit',5)  : clean(r[5]);
+    const mrn   = map ? g('mrn',6)    : clean(r[6]);
+    const caseNo= map ? g('caseNo',7) : clean(r[7]);
+    const dx    = map ? g('dx',8)     : clean(r[8]);
+    const vte   = map ? g('vte',9)    : clean(r[9]);
+    const bleed = map ? g('bleed',10) : clean(r[10]);
+    pts.push({ bed, name, sex, age, admit, mrn, caseNo, dx, vte, bleed });
+  }
+  if(!pts.length) return { rows:[], error:'没解析出病人行：确认选中的是表格里的数据行（整行复制）' };
+  return { rows: pts };
+}
+/* 拍照识别 HIS 病人列表：视觉模型 → JSON → 归一化行（去重），回填粘贴框走同一解析预览 */
+const PT_TSV_HEADER = ['病区','床号','病人姓名','性别','年龄','入院日期','病历号','病案号','诊断','VTE风险','出血风险'].join('\t');
+function rowsToTSV(rows){
+  return [PT_TSV_HEADER].concat(rows.map(r=>['',r.bed,r.name,r.sex,r.age,r.admit,r.mrn,r.caseNo,r.dx,r.vte,r.bleed].join('\t'))).join('\n');
+}
+async function ptListRecognize(imgs){
+  const content = imgs.map(b=>({type:'image_url', image_url:{url:b}}));
+  content.push({type:'text', text:'以上是 '+imgs.length+' 张 HIS「病人选择」列表照片（可能是屏幕翻拍）。提取全部病人行。'});
+  const out = await callChat([
+    {role:'system', content: sysPrompt('ptList')},
+    {role:'user', content}
+  ], aiModels().vision, 0.1, null, null, 240000);
+  const j = extractJSON(out);
+  const items = Array.isArray(j) ? j : [j];
+  const seen = {}; const rows = [];
+  for(const it of items){
+    const key = (it.bed||'')+'|'+(it.name||'');
+    if(!it.bed && !it.name) continue;
+    if(seen[key]) continue; seen[key] = 1;
+    rows.push({ bed:String(it.bed||''), name:String(it.name||''), sex:String(it.sex||''), age:String(it.age||''),
+      admit:String(it.admit||''), mrn:String(it.mrn||''), caseNo:String(it.caseNo||''), dx:String(it.dx||''),
+      vte:String(it.vte||''), bleed:String(it.bleed||'') });
+  }
+  return rows;
+}
+const isDupPt = r => state.patients.some(q=>q.status==='在院' && q.bed===r.bed && q.name===r.name);
+const ptPreviewTxt = r => [r.bed?(r.bed+'床'):'', r.name, r.sex, r.age, r.admit?('入'+r.admit):'', r.dx,
+  (r.vte||r.bleed)?('VTE '+r.vte+'／出血 '+r.bleed):''].filter(Boolean).join(' · ');
+function bulkPatientSheet(){
+  sheet({ title:'📋 批量建床（粘贴 HIS 病人列表）', okText:'建这些患者',
+    body:`<div class="form">
+      <div class="tip">在 HIS 的「病人选择」表格里，点第一行拖到最后一行选中要管的病人，Ctrl+C 复制，粘到下面（第一行带"床号/姓名"表头也行，不带也行）。粘完点「解析预览」，勾掉不要的，再点「建这些患者」。新患者归入当前轮转科室，自动带入共性待办。</div>
+      <textarea id="bp-text" style="min-height:110px" placeholder="选中表格行复制后，粘到这里"></textarea>
+      <button class="btn ghost block" id="bp-parse" style="margin-top:8px">🔍 解析预览</button>
+      <div class="tip" style="margin-top:10px">不方便复制文字？拍照也行：拍 HIS 列表屏幕（可多张拍连续部分），AI 识别后自动填进上面的框，照样先预览核对再建。照片只发给你配置的 AI 服务商。</div>
+      <div style="display:flex;gap:10px;margin-top:6px">
+        <button class="btn ghost" style="flex:1" id="bp-cam">📷 拍 HIS 屏照</button>
+        <button class="btn ghost" style="flex:1" id="bp-alb">🖼 相册选图（可多张）</button>
+      </div>
+      <input type="file" id="bp-file" accept="image/*" capture="environment" style="display:none">
+      <input type="file" id="bp-file2" accept="image/*" multiple style="display:none">
+      <div id="bp-prevs" style="display:none;flex-wrap:wrap;gap:8px;margin-top:8px"></div>
+      <button class="btn block" id="bp-ai" style="display:none;margin-top:8px">🤖 识别病人列表并填入</button>
+      <div id="bp-list" style="margin-top:10px"></div>
+      <div id="bp-err" style="color:var(--c-danger);font-size:13px;margin-top:6px"></div>
+    </div>`,
+    onOk: async el=>{
+      const rows = el._bpRows || [];
+      if(!rows.length){ el.querySelector('#bp-err').textContent = '先点「解析预览」'; return false; }
+      const picks = [];
+      for(let i=0;i<rows.length;i++){
+        const ck = el.querySelector('#bp-ck-'+i);
+        if(ck && ck.checked) picks.push(rows[i]);
+      }
+      if(!picks.length){ el.querySelector('#bp-err').textContent = '没有勾选任何一行'; return false; }
+      const created = [];
+      for(const r of picks){
+        const np = { id:uid(), bed:r.bed, name:r.name, note:'', admission:r.admit||today(),
+          diagnosis:r.dx||'', surgery:'', status:'在院', dischargedAt:null, history:null,
+          dept:curDept()||null, createdAt:Date.now(),
+          sex:r.sex||'', age:r.age||'', mrn:r.mrn||'', caseNo:r.caseNo||'', vte:r.vte||'', bleed:r.bleed||'' };
+        await txPut('patients',np); state.patients.push(np); created.push(np);
+      }
+      let cn=0; for(const np of created){ const c=await applyCommonTodos(np.id); if(c) cn+=c; }
+      await markChange(); renderAll();
+      toast('已建 '+created.length+' 位患者'+(cn?('，带入 '+cn+' 条共性待办'):''));
+      switchTab('ward'); return true;
+    },
+    onMount: el=>{
+      el._bpRows = [];
+      el.querySelector('#bp-parse').onclick = ()=>{
+        const out = parsePatientTable(el.querySelector('#bp-text').value);
+        const box = el.querySelector('#bp-list');
+        el.querySelector('#bp-err').textContent = '';
+        if(out.error){ el._bpRows=[]; box.innerHTML=''; el.querySelector('#bp-err').textContent = out.error; return; }
+        el._bpRows = out.rows;
+        box.innerHTML = out.rows.map((r,i)=>{
+          const dup = isDupPt(r);
+          return `<label style="display:flex;gap:8px;align-items:flex-start;padding:7px 2px;border-bottom:1px solid var(--c-line);font-size:14px">
+            <input type="checkbox" id="bp-ck-${i}" ${dup?'':'checked'} style="margin-top:3px">
+            <span>${esc(ptPreviewTxt(r))}${dup?'<span style="color:var(--c-sub);font-size:12px">（在院已有同床同名，默认不建）</span>':''}</span></label>`;
+        }).join('') + `<div class="tip" style="margin-top:6px">解析出 ${out.rows.length} 行。勾选要建的，点下方「建这些患者」。</div>`;
+      };
+      // 拍照识别：多图 → 视觉模型 → 回填粘贴框 → 自动预览（仍走人工勾选关）
+      const bpImgs = [];
+      const f1 = el.querySelector('#bp-file'), f2 = el.querySelector('#bp-file2');
+      const prevs = el.querySelector('#bp-prevs');
+      const renderPrev = ()=>{
+        prevs.innerHTML = bpImgs.map((b,i)=>`<div style="position:relative;flex:0 0 auto">
+          <img src="${b}" style="height:76px;border-radius:8px;display:block">
+          <button data-rm="${i}" style="position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;border:none;background:#c0392b;color:#fff;font-size:11px;line-height:1">✕</button>
+        </div>`).join('');
+        prevs.style.display = bpImgs.length?'flex':'none';
+        el.querySelector('#bp-ai').style.display = bpImgs.length?'block':'none';
+        prevs.querySelectorAll('[data-rm]').forEach(b=> b.onclick = ()=>{ bpImgs.splice(+b.dataset.rm,1); renderPrev(); });
+      };
+      const handle = async files=>{
+        if(!files || !files.length) return;
+        for(const file of files) bpImgs.push(await blobToDataURL(await compressImage(file)));
+        renderPrev();
+      };
+      el.querySelector('#bp-cam').onclick = ()=> f1.click();
+      el.querySelector('#bp-alb').onclick = ()=> f2.click();
+      f1.onchange = e=> handle(e.target.files);
+      f2.onchange = e=> handle(e.target.files);
+      el.querySelector('#bp-ai').onclick = async ()=>{
+        if(needKey()) return;
+        if(!bpImgs.length) return;
+        const run = el.querySelector('#bp-ai');
+        run.textContent = '识别中（'+bpImgs.length+' 张图，最长可能 1–3 分钟）…'; run.disabled = true;
+        el.querySelector('#bp-err').textContent = '';
+        try{
+          const rows = await ptListRecognize(bpImgs);
+          if(!rows.length) throw new Error('没识别出病人行，试试离屏幕远一点重拍');
+          el.querySelector('#bp-text').value = rowsToTSV(rows);
+          el.querySelector('#bp-parse').click();
+          run.textContent = '🤖 已填入 '+rows.length+' 行，请在下方核对勾选'; run.disabled = false;
+        }catch(err){
+          el.querySelector('#bp-err').textContent = '识别失败：'+err.message;
+          run.textContent = '🤖 识别病人列表并填入'; run.disabled = false;
+        }
+      };
+    }});
+}
+
 /* ================= 抽屉 / 确认框 ================= */
 let _sheetClose=null;
 function sheet({title, body, okText='确定', onOk, onMount, onUnmount, hideOk, danger}){
@@ -1785,7 +1962,8 @@ const AI_PROMPTS = {
   hx: '你是神经外科病房的医生助理。从用户给出的原始记录中提取病史信息，只输出一个 JSON 对象：{"chief":"主诉","present":"现病史","past":"既往史","exam":"查体要点"}。要求：只提取医学内容，忽略任何患者身份信息；原文没有的字段用空字符串；不要编造原文没有的内容；保持中文。',
   exam: '你是检验/检查报告单识别助手。用户可能一次提供一张或多张图片（不同类型的检验检查、影像报告、心电图，或同一份报告的多页）。把每份报告识别为一条记录，只输出一个 JSON 数组，每项形如 {"title":"报告项目名，如 血常规/头颅CT/心电图","date":"报告日期 YYYY-MM-DD，找不到则空字符串","findings":"结论与关键结果","important":true或false}。findings 必须结论先行：第一行写"结论：…"（诊断意见或最重要的异常），随后每行写一个关键异常值或具体描述；同一份报告的多页合并为一条，不同报告拆分为多条；important=是否存在危急值或明显异常需重点关注。识别不了的字段留空，不要编造。',
   todo: '你是病房医生助理。把口述内容拆解为待办事项数组，只输出 JSON 数组，每项形如 {"text":"待办内容","due":"YYYY-MM-DD 或空字符串"}。口语转简洁书面待办；相对时间（明天/后天/周X）按今天 __TODAY__ 换算；涉及病历书写或修改的指示（补记手术记录、修改现病史、完善病历各部分等）也是待办，文本以【病历】开头并写明床号，如【病历】12床补写手术记录；不编造内容。',
-  voice_hx: '你是神经外科病房的医生助理。从这段录音转写（可能包含问病史、家属叙述、查房讨论）中提取病史信息，只输出一个 JSON 对象：{"chief":"主诉","present":"现病史","past":"既往史","exam":"查体要点"}。只提取医学内容，忽略任何患者身份信息与与病史无关的安排、闲聊；原文没有的字段用空字符串；不要编造；保持中文。'
+  voice_hx: '你是神经外科病房的医生助理。从这段录音转写（可能包含问病史、家属叙述、查房讨论）中提取病史信息，只输出一个 JSON 对象：{"chief":"主诉","present":"现病史","past":"既往史","exam":"查体要点"}。只提取医学内容，忽略任何患者身份信息与与病史无关的安排、闲聊；原文没有的字段用空字符串；不要编造；保持中文。',
+  ptList: '你是病房医生助理。用户上传的是医院信息系统（HIS）「病人选择」列表的照片（可能是屏幕翻拍，存在摩尔纹、反光、倾斜）。把表格里的每一位病人提取为 JSON 数组，每项形如 {"bed":"床号","name":"姓名","sex":"性别","age":"年龄如78岁","admit":"入院日期 YYYY-MM-DD","mrn":"病历号","caseNo":"病案号","dx":"诊断","vte":"VTE风险等级如高危","bleed":"出血风险等级"}。要求：只输出 JSON 数组，不要任何其他文字；一行病人一条；多张照片可能是同一列表的连续部分，合并输出并按床号+姓名去重；缺失或看不清的字段用空字符串，绝不编造；表头行、筛选栏、按钮、分页栏等非数据内容全部忽略。'
 };
 /* 取实际生效的指令：用户在 Provider 界面自定义过的优先，否则用内置 */
 function sysPrompt(k){
@@ -2483,11 +2661,13 @@ function renderAll(){
     renderPBody();
   });
   if('serviceWorker' in navigator){
-    navigator.serviceWorker.register('sw.js').catch(()=>{});
-    // 新版服务线程接管后自动刷新一次（sessionStorage 防循环）：否则页面还拿旧缓存，要手动刷新两次才能看到新版
+    navigator.serviceWorker.register('sw.js').then(r=>{ r.update().catch(()=>{}); }).catch(()=>{});
+    // 导航触发的 SW 更新检查浏览器有 24 小时节流——加载时主动 update() 绕开它；
+    // 新版服务线程接管后自动刷新（10 秒时间窗防循环），否则页面还拿旧缓存壳
     navigator.serviceWorker.addEventListener('controllerchange', ()=>{
-      if(sessionStorage.getItem('wardSwReload')!=='1'){
-        sessionStorage.setItem('wardSwReload','1');
+      const last = +sessionStorage.getItem('wardSwReloadTs') || 0;
+      if(Date.now() - last > 10000){
+        sessionStorage.setItem('wardSwReloadTs', String(Date.now()));
         location.reload();
       }
     });
