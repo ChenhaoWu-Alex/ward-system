@@ -288,7 +288,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2));
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
 const md = d => (d || '').slice(5).replace('-', '/');
-const APP_VER = '2.11.3';
+const APP_VER = '2.11.4';
 function cyrb53(str, seed = 0){ let h1=0xdeadbeef^seed, h2=0x41c6ce57^seed;
   for(let i=0,ch;i<str.length;i++){ ch=str.charCodeAt(i); h1=Math.imul(h1^ch,2654435761); h2=Math.imul(h2^ch,1597334677); }
   h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
@@ -1059,7 +1059,14 @@ function deptSheet(){
     onOk: async el=>{
       const sel = el.querySelector('#dp-sel').value;
       const v = (sel==='__new' ? el.querySelector('#dp-new').value.trim() : sel);
-      if(!v){ el.querySelector('#dp-err').textContent = '科室名不能为空'; return false; }
+      if(!v){
+        el.querySelector('#dp-err').textContent = '请先在「新科室名」输入框里填名字（选「➕ 新增科室」后它就在下拉框正下方）';
+        if(sel==='__new'){
+          el.querySelector('#dp-new-row').style.display='block';
+          el.querySelector('#dp-new').focus();
+        }
+        return false;
+      }
       state.meta.curDept = v;
       state.lastDept = v;
       state.noteDeptFilter = v;   // 速记列表跟随切换（科室配套）
@@ -1067,9 +1074,9 @@ function deptSheet(){
       renderAll(); toast('已切换到 '+v); return true;
     },
     onMount: el=>{
-      el.querySelector('#dp-sel').onchange = ()=>{
-        el.querySelector('#dp-new-row').style.display = el.querySelector('#dp-sel').value==='__new' ? 'block' : 'none';
-      };
+      const syncNewRow = ()=>{ el.querySelector('#dp-new-row').style.display = el.querySelector('#dp-sel').value==='__new' ? 'block' : 'none'; };
+      el.querySelector('#dp-sel').onchange = syncNewRow;
+      syncNewRow();   // 打开弹层就同步一次：科室列表为空时「➕ 新增科室」是默认选中项，不会有 change 事件，输入行必须直接可见
       el.querySelectorAll('[data-dm]').forEach(b=>{
         b.onclick = async ()=>{
           const d = b.dataset.d;
@@ -2477,6 +2484,13 @@ function renderAll(){
   });
   if('serviceWorker' in navigator){
     navigator.serviceWorker.register('sw.js').catch(()=>{});
+    // 新版服务线程接管后自动刷新一次（sessionStorage 防循环）：否则页面还拿旧缓存，要手动刷新两次才能看到新版
+    navigator.serviceWorker.addEventListener('controllerchange', ()=>{
+      if(sessionStorage.getItem('wardSwReload')!=='1'){
+        sessionStorage.setItem('wardSwReload','1');
+        location.reload();
+      }
+    });
   }
   // 挂起恢复（同会话）且未设 PIN：直接进，免得每次冷启动都被强制设 PIN
   if(sessionStorage.getItem('wardUnlocked')==='1' && !state.meta.pinHash){
