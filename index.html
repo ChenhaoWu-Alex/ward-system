@@ -85,17 +85,25 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 14px 20
 .pt .bed .n{font-size:21px;font-weight:800;color:var(--c-main);line-height:1.15}
 .pt .bed .t{font-size:11px;color:var(--c-sub)}
 .pt .mid{flex:1;min-width:0}
-.pt .mid .name{font-size:17px;font-weight:700}
-.pt .mid .dx{font-size:13px;color:var(--c-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.pt .mid .name{font-size:17px;font-weight:700;display:flex;flex-wrap:wrap;align-items:center}
+.pt .mid .il{font-size:13px;color:var(--c-text);margin-top:2px;display:flex;gap:6px;line-height:1.4}
+.pt .mid .il .k{flex:0 0 48px;font-size:11px;color:var(--c-sub);padding-top:1px}
+.pt .mid .il .v{flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all}
+.pt .mid .il .mut{color:var(--c-sub)}
 .pt .mid .note{font-size:12px;color:var(--c-warn);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
 .pt .mid .note:empty{display:none}
 .pt .side{flex:0 0 auto;text-align:right;font-size:11px;color:var(--c-sub);line-height:1.6}
 .pt .side .s1{white-space:nowrap}
-.risk-chip{display:inline-block;margin-top:3px;font-size:11px;padding:1px 7px;border-radius:6px;white-space:nowrap}
-.risk-chip.hi{background:#fbeeeb;color:var(--c-danger)}
-.risk-chip.md{background:#faf3e3;color:var(--c-warn)}
-.risk-chip.lo{background:#eaf3ee;color:#2e7d52}
-.status-tag{font-size:11px;padding:1px 7px;border-radius:6px;background:var(--c-main-soft);color:var(--c-main);margin-left:6px;vertical-align:2px}
+.day-chip{display:inline-block;margin-top:5px;padding:3px 10px;border-radius:10px;border:none;background:var(--c-main-soft);color:var(--c-main);
+  font-size:12px;font-weight:700;white-space:nowrap;font-family:inherit}
+.day-chip.is-op{background:#fbeeeb;color:var(--c-danger)}
+.day-chip.is-post{background:var(--c-main);color:#fff}
+.day-chip.is-pre{background:#faf3e3;color:var(--c-warn)}
+.day-chip.faint{background:#eef0ef;color:var(--c-sub);font-weight:500}
+.pt .side .s2{white-space:nowrap;margin-top:2px}
+.opgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opgrid .btn{padding:10px 6px;font-size:14px}
+.status-tag{font-size:11px;padding:1px 7px;border-radius:6px;background:var(--c-main-soft);color:var(--c-main);margin-left:6px;white-space:nowrap}
 .status-tag.out{background:#eef0ef;color:var(--c-sub)}
 .status-tag.trans{background:#faf3e3;color:var(--c-warn)}
 
@@ -108,11 +116,13 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 14px 20
 .todo .txt{flex:1;min-width:0}
 .todo .txt .t1{font-size:15px;word-break:break-all}
 .todo .txt .t2{font-size:12px;color:var(--c-sub);margin-top:1px}
-.todo .txt .t2 .due{color:var(--c-danger);font-weight:600}
+.todo .txt .t2 .due{color:var(--c-danger);font-weight:600;margin-right:4px}
+.todo .txt .t2 .due.wait{color:var(--c-sub);font-weight:400}
 .todo .del{color:#c3cfca;font-size:17px;padding:2px 6px;flex-shrink:0}
 .todo.done .txt .t1{color:var(--c-sub);text-decoration:line-through}
 .todo-group{margin-bottom:14px}
-.todo-group .g-head{font-size:13px;font-weight:700;color:var(--c-main);margin:0 2px 2px}
+.todo-group .g-head{font-size:13px;font-weight:700;color:var(--c-main);margin:0 2px 2px;display:flex;justify-content:space-between;align-items:baseline}
+.todo-group .g-head .link{font-size:12px;font-weight:500;color:var(--c-main)}
 
 /* 快速添加 */
 .quick{display:flex;gap:8px;margin-bottom:14px}
@@ -120,6 +130,25 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 14px 20
 .quick input{flex:1;min-width:0;border:1px solid var(--c-line);border-radius:10px;padding:9px 12px;background:#fff;outline:none}
 .quick input:focus{border-color:var(--c-main)}
 .quick .btn{padding:9px 16px}
+
+/* 医嘱（v2.19.0）：类型标签、常用医嘱行、患者概览里的入口、不能点的按钮 */
+.otag{display:inline-block;font-size:11px;line-height:17px;padding:0 6px;border-radius:5px;margin-right:6px;vertical-align:1px;white-space:nowrap}
+.ot0{background:#eef3fb;color:#3b6fd4}
+.ot1{background:#eaf3ee;color:#2e7d52}
+.ot2{background:#fdf1e3;color:#a86000}
+.ot3{background:#fbeeeb;color:#c0392b}
+.ot4{background:#f3eefb;color:#7a4fbf}
+.ot5{background:#e6f4f3;color:#0a6e5c}
+.ot6{background:#f5efe6;color:#8a6d3b}
+.ot7{background:#fbeeeb;color:#8e1b0f}
+.ot8{background:#eef0ef;color:#5a6b65}
+.ot9{background:#eef0ef;color:#6b7a74}
+.lib-row{display:flex;align-items:center;padding:10px 4px;border-bottom:1px solid var(--c-line);font-size:15px}
+.lib-row:last-child{border-bottom:none}
+.lib-row .lt{flex:1;min-width:0;word-break:break-all}
+.lib-row .go{color:var(--c-main);font-weight:700;flex-shrink:0;padding-left:6px}
+.ord-link{padding:10px 14px;font-size:14px;color:var(--c-text)}
+.btn[disabled]{opacity:.45}
 
 /* 我的页 */
 .stat{display:flex;text-align:center;padding:16px 4px}
@@ -175,7 +204,7 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 14px 20
 .sheet .grip{width:38px;height:4px;border-radius:2px;background:#dde3e1;margin:0 auto 14px}
 .sheet h3{font-size:17px;margin-bottom:14px}
 .form label{display:block;font-size:13px;color:var(--c-sub);margin:12px 0 4px}
-.form input,.form select,.form textarea{width:100%;border:1px solid var(--c-line);border-radius:10px;padding:10px 12px;background:#fff;outline:none}
+.form input:not([type=checkbox]):not([type=radio]),.form select,.form textarea{width:100%;border:1px solid var(--c-line);border-radius:10px;padding:10px 12px;background:#fff;outline:none}
 .form input:focus,.form textarea:focus{border-color:var(--c-main)}
 .form textarea{min-height:72px;resize:vertical}
 .form .chkline{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:14px}
@@ -218,7 +247,6 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 14px 20
 .hand-row .hr-b{flex:0 0 auto;color:var(--c-main);font-weight:600;white-space:nowrap}
 .hand-row .hr-t{flex:1;min-width:0}
 .hand-row .hr-x{flex:0 0 auto;font-size:12px;color:var(--c-sub);white-space:nowrap;margin-top:2px}
-.day-post{color:var(--c-warn);font-weight:600}
 
 /* 待办行「转档案」按钮 */
 .todo .arc{color:var(--c-main);font-size:12px;padding:3px 7px;flex-shrink:0;border:1px solid var(--c-line);border-radius:8px;background:#fff}
@@ -276,6 +304,7 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 14px 20
     <button data-pt="ov" class="on">概览</button>
     <button data-pt="hx">病史</button>
     <button data-pt="exam">检验检查</button>
+    <button data-pt="ord">医嘱</button>
   </div>
   <div class="pbody" id="p-body"></div>
 </div>
@@ -319,7 +348,13 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2));
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
 const md = d => (d || '').slice(5).replace('-', '/');
-const APP_VER = '2.16.0';
+/* 时刻显示（出院/转科时间、待办截止时间共用）：dtShort＝12/14 10:30，dtFull＝2026/12/14 10:30，hhmm＝10:30，dtLocal＝填进"日期＋时间"选择框的格式 */
+const pad2 = n => String(n).padStart(2,'0');
+const hhmm = ts => { if(!ts) return ''; const d=new Date(ts); return pad2(d.getHours())+':'+pad2(d.getMinutes()); };
+const dtShort = ts => { if(!ts) return ''; const d=new Date(ts); return pad2(d.getMonth()+1)+'/'+pad2(d.getDate())+' '+hhmm(ts); };
+const dtFull = ts => { if(!ts) return ''; return new Date(ts).getFullYear()+'/'+dtShort(ts); };
+const dtLocal = ts => { const d=new Date(ts); return isoToDate(d)+'T'+hhmm(d); };
+const APP_VER = '2.20.0';
 function cyrb53(str, seed = 0){ let h1=0xdeadbeef^seed, h2=0x41c6ce57^seed;
   for(let i=0,ch;i<str.length;i++){ ch=str.charCodeAt(i); h1=Math.imul(h1^ch,2654435761); h2=Math.imul(h2^ch,1597334677); }
   h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
@@ -368,34 +403,130 @@ async function metaGet(){ return (await txAll('meta')).find(x=>x.k==='main') || 
 const metaPut = m => txPut('meta', m);
 
 /* ================= 状态 ================= */
-const state = { patients:[], todos:[], exams:[], notes:[], plays:[], meta:{k:'main'}, tab:'ward', cur:null, pTab:'ov', showDone:false, showOut:false, lastDept:'', lastPlay:'', noteFilter:'', noteDeptFilter:'' };
+const state = { patients:[], todos:[], exams:[], notes:[], plays:[], meta:{k:'main'}, tab:'ward', cur:null, pTab:'ov', showDone:false, showOut:false, showOrdDone:false, lastDept:'', lastPlay:'', noteFilter:'', noteDeptFilter:'' };
 /* 速记类型：note=科室心得，advice=病历指导意见（上级查房意见等） */
 const NOTE_TYPES = { note:'心得', advice:'指导意见' };
 const noteTypeLabel = t => NOTE_TYPES[t] || '心得';
 const noteImgs = n => n.imgs || (n.img ? [n.img] : []);   // 兼容旧单图字段
 
-function sortPt(a,b){ const A=(a.bed||'').trim(), B=(b.bed||'').trim();
-  const na=parseFloat(A), nb=parseFloat(B);
-  if(!isNaN(na)&&!isNaN(nb)&&String(na)===A.replace(/床$/,'')&&String(nb)===B.replace(/床$/,'')) return na-nb;
-  return A.localeCompare(B,'zh',{numeric:true}); }
+/* 床号排序：床号＝楼层 1 位＋房间 2 位＋床号（01、02…，加床写 +1、+2）。先按楼层、再按房间号；同一间房里 01、02… 在前，加床 +1、+2 在后。
+   只写了数字的短床号（如 12）按数值排；认不出的（空着、写了字）排最后按文字排。要改排法只动 bedKey 这一处 */
+function bedKey(bed){
+  const s = String(bed||'').trim().replace(/床$/,'');
+  const m = /^(\d)(\d{2})(\+?\d{1,2})$/.exec(s);
+  if(m) return [+m[1], +m[2], m[3].startsWith('+') ? 1 : 0, +(m[3].replace('+',''))||0, ''];
+  if(/^\d+$/.test(s)) return [0, 0, 0, +s, ''];
+  return [99, 0, 0, 0, s];
+}
+const cmpKey = (x, y) => { for(let i=0;i<x.length;i++){ if(x[i]<y[i]) return -1; if(x[i]>y[i]) return 1; } return 0; };
+const sortPt = (a,b) => cmpKey(bedKey(a.bed), bedKey(b.bed)) || String(a.name||'').localeCompare(String(b.name||''),'zh');
 const curDept = () => state.meta.curDept || '';
 const inCurDept = p => !curDept() || !p.dept || p.dept===curDept();
 const activePts = () => state.patients.filter(p=>p.status==='在院' && inCurDept(p)).sort(sortPt);
 const outPts = () => state.patients.filter(p=>p.status!=='在院').sort(sortPt);
 const ptById = id => state.patients.find(p=>p.id===id);
 function ptName(p){ const b=(p.bed||'').replace(/床$/,''); return b ? b+'床·'+(p.name||'') : (p.name||'未命名'); }
+/* 转往科室的候选：内置常用科室 ＋ 以前填过的 */
+const TRANS_DEPTS = ['神经内科','ICU','神经外科','普外科','骨科','心内科','呼吸内科','消化内科','康复科'];
+const transDeptList = () => [...new Set([...TRANS_DEPTS, ...state.patients.map(p=>p.transDept).filter(Boolean)])];
 const openTodos = pid => state.todos.filter(t=>t.patientId===pid && !t.done).sort((a,b)=>b.createdAt-a.createdAt);
+/* 未完成待办的病区汇总（待办页、交班、角标共用）：只算在院患者的。已出院 / 转科患者留下的待办留在本人页面里，不再计入 */
 const openTodoAll = () => state.todos.filter(t=>{
   if(t.done) return false;
   const p = ptById(t.patientId);
-  return !p || inCurDept(p);   // 患者已删除的待办保留；患者属于其他科室的隐藏
-});
+  return !!p && p.status==='在院' && inCurDept(p);
+}).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));   // 建得早的排前面（模板带入的按模板先后建）
+
+/* ================= 医嘱（v2.19.0） =================
+   每位患者名下可以记"医嘱"——查房时老师说的检查、用药、嘱托，存在患者记录的 orders 里（和病程记录一样跟着患者走、随备份走）：
+   { id, type, text, createdAt, doneAt }。doneAt 为空＝还没开；有值＝已经在 HIS 里开完（记的是点"已开"的时刻）。
+   类型只是提醒该到 HIS 的哪个栏目里去开，不参与任何计算。要加减类型只动 ORDER_TYPES 这一处 */
+const ORDER_TYPES = [['嘱托','嘱托'],['检查','检查'],['检验','检验'],['长期','长期医嘱'],['临时','临时医嘱'],['护理','护理'],['饮食','饮食'],['输血','输血'],['带药','出院带药'],['其他','其他']];
+const ORDER_TYPE_LABEL = ORDER_TYPES.reduce((a,x)=>{ a[x[0]]=x[1]; return a; }, {});
+const isOrderType = t => ORDER_TYPES.some(x=>x[0]===t);
+const orderTypeLabel = t => ORDER_TYPE_LABEL[t] || String(t||'其他');
+const ordersOf = pid => { const p = ptById(pid); return (p && Array.isArray(p.orders)) ? p.orders : []; };
+const openOrders = pid => ordersOf(pid).filter(o=>!o.doneAt).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));   // 先记的排前面，回到电脑前从上往下开
+const doneOrders = pid => ordersOf(pid).filter(o=>o.doneAt).sort((a,b)=>b.doneAt-a.doneAt);
+const orderLine = o => '['+orderTypeLabel(o.type)+'] '+o.text;
+/* AI 拆待办时，要开医嘱的条目按内置指令写成【医嘱·类型】内容；这里把它认出来，加入时直接进这位患者的医嘱（类型认不出归“其他”） */
+const orderFromAi = text => { const m = /^【医嘱(?:·([^】]+))?】\s*(.+)$/.exec(String(text||'').trim()); if(!m) return null;
+  const raw = String(m[1]||'').trim(), hit = ORDER_TYPES.find(x => x[0]===raw || x[1]===raw || (!!raw && x[1].includes(raw)));
+  return { type: hit ? hit[0] : '其他', text: m[2].trim() }; };
+/* 病区里全部待开医嘱（待办页、交班、角标共用）：只算在院患者，按床号 */
+const openOrderAll = () => activePts().reduce((a,p)=>a.concat(openOrders(p.id).map(o=>Object.assign({}, o, {patientId:p.id}))), []);
+async function addOrder(pid, type, text){
+  const p = ptById(pid); if(!p) return null;
+  const t = String(text||'').trim(); if(!t) return null;
+  if(!Array.isArray(p.orders)) p.orders = [];
+  const o = { id:uid(), type:isOrderType(type)?type:'其他', text:t, createdAt:Date.now(), doneAt:null };
+  p.orders.push(o); await txPut('patients', p); await markChange(); return o;
+}
+/* 医嘱行：圆圈点一下＝已开；检查、检验类多了个「→档」（结果回来后记进检验检查，同时标成已开） */
+function orderRow(o, doneView){
+  const ti = ORDER_TYPES.findIndex(x=>x[0]===o.type);
+  return `<div class="todo ord ${doneView?'done':''}" data-oid="${o.id}" data-pid="${o.patientId||''}">
+    <button class="chk ${doneView?'on':''}" data-op="toggle">${doneView?'✓':''}</button>
+    <div class="txt"><div class="t1"><span class="otag ot${ti<0?9:ti}">${esc(orderTypeLabel(o.type))}</span>${esc(o.text)}</div>
+      <div class="t2">${doneView?('已开 '+dtShort(o.doneAt)):fmtCreated(o.createdAt)}</div></div>
+    ${(o.type==='检查'||o.type==='检验')?`<button class="arc" data-op="arc">→档</button>`:''}
+    <button class="del" data-op="del">✕</button></div>`;
+}
+function bindOrderOps(root){
+  root.querySelectorAll('.todo.ord').forEach(row=>{
+    const oid = row.dataset.oid, pid = row.dataset.pid || state.cur;
+    const find = ()=>{ const p = ptById(pid) || state.patients.find(q=>(q.orders||[]).some(x=>x.id===oid));
+      return p ? { p, o:(p.orders||[]).find(x=>x.id===oid) } : null; };
+    row.querySelector('[data-op=toggle]').onclick = async ()=>{
+      const f = find(); if(!f) return;
+      f.o.doneAt = f.o.doneAt ? null : Date.now();
+      await txPut('patients', f.p); await markChange(); renderAll(); refreshPBodyIfOpen();
+    };
+    const arc = row.querySelector('[data-op=arc]');
+    if(arc) arc.onclick = ()=>{ const f = find(); if(!f) return;
+      examSheet(f.p.id, { id:uid(), patientId:f.p.id, date:today(), orderDate:today(), title:f.o.text, findings:'', important:false, createdAt:Date.now() }, { fromOrder:f.o.id }); };
+    row.querySelector('[data-op=del]').onclick = async ()=>{
+      const f = find(); if(!f) return;
+      if(!await confirmBox('删除医嘱「'+String(f.o.text).slice(0,20)+'」？')) return;
+      f.p.orders = f.p.orders.filter(x=>x.id!==f.o.id);
+      await txPut('patients', f.p); await markChange(); renderAll(); refreshPBodyIfOpen(); toast('已删除');
+    };
+  });
+}
+/* 常用医嘱库：每个科室一套，条目＝{type, text}。给患者加医嘱时点一下就加上，不用每次打字 */
+const libHas = d => { const B = state.meta.orderLibByDept, a = B && B[d||'']; return Array.isArray(a) ? a : []; };
+function libOf(d){
+  const m = state.meta; if(!m.orderLibByDept || typeof m.orderLibByDept!=='object') m.orderLibByDept = {};
+  const k = d || ''; if(!Array.isArray(m.orderLibByDept[k])) m.orderLibByDept[k] = []; return m.orderLibByDept[k];
+}
+const libDepts = () => [...new Set([curDept(), state.lastDept, ...state.patients.map(p=>p.dept), ...Object.keys(state.meta.orderLibByDept||{})].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh'));
+const libKey = it => String((it&&it.type)||'')+'｜'+String((it&&it.text)||'');
+function libFrom(data){ const d = data||{}, c = d.cfg||{};
+  if(d.orderLibByDept && typeof d.orderLibByDept==='object') return d.orderLibByDept;
+  if(c.orderLibByDept && typeof c.orderLibByDept==='object') return c.orderLibByDept;
+  return null; }
+/* "一次粘贴多条"：每行一条，写成 类型｜内容。开头不是类型名的，整行当内容、按「嘱托」收，并在预览里提醒 */
+function parseLibLines(text, dept){
+  const have = new Set(libHas(dept).map(libKey)), items = [], notes = [], dup = [];
+  String(text||'').split(/\r?\n/).forEach((raw, idx)=>{
+    const line = raw.replace(/^\s*(?:[-*•·●▪◦]\s+|(?:\d{1,2}|[①-⑳])[\.、．)）]\s*)/, '').replace(/^[\u200b\ufeff]/, '').trim();
+    if(!line) return;
+    const parts = line.split(/[|｜\t]/).map(x=>x.trim()).filter(Boolean);
+    let type = '嘱托', txt = line;
+    if(parts.length>=2 && isOrderType(parts[0])){ type = parts[0]; txt = parts.slice(1).join('，'); }
+    else if(parts.length>=2) notes.push('第 '+(idx+1)+' 行开头的「'+parts[0]+'」不是类型名，这一行按「嘱托」收了；要指定类型写成“类型｜内容”，类型可选：'+ORDER_TYPES.map(x=>x[0]).join('、'));
+    const it = {type, text:txt};
+    if(have.has(libKey(it))){ dup.push(txt); return; }
+    have.add(libKey(it)); items.push(it);
+  });
+  return { items, notes, dup };
+}
 const examsOf = pid => state.exams.filter(x=>x.patientId===pid)
   .sort((a,b)=> (b.date||'').localeCompare(a.date||'') || b.createdAt-a.createdAt);
 
 async function markChange(){
   state.meta.changes = (state.meta.changes||0) + 1;
-  state.meta.autoBackup = JSON.stringify({patients:state.patients, todos:state.todos, exams:state.exams, notes:state.notes, plays:state.plays});
+  state.meta.autoBackup = JSON.stringify({patients:state.patients, todos:state.todos, exams:state.exams, notes:state.notes, plays:state.plays, commonTodosByDept:state.meta.commonTodosByDept||{}, orderLibByDept:state.meta.orderLibByDept||{}, curDept:curDept()||''});
   state.meta.autoBackupAt = Date.now();
   await metaPut(state.meta);
 }
@@ -454,16 +585,17 @@ async function resetAll(){
 /* ================= 渲染：病区 ================= */
 function renderWard(){
   const pts = activePts(), outs = outPts();
-  const nTodos = openTodoAll().length;
+  const nTodos = openTodoAll().length + openOrderAll().length;   // 待办＋待开医嘱（进了这一页两样都看得到）
   let h = `<div class="quick-entrys">
     <button class="ent" id="ent-todos">✅ 待办${nTodos?` (${nTodos})`:''}</button>
     <button class="ent" id="ent-voice">🎙️ 语音</button>
     <button class="ent" id="ent-notes">💡 速记</button>
     <button class="ent" id="ent-hand">📋 交班</button>
   </div>`;
-  if(!pts.length && !outs.length){
-    h += `<div class="sect"><span>还没有患者</span><span class="link" id="ward-bulk">📋 批量建床（粘贴 HIS 列表）</span></div>`;
-    h += `<div class="empty"><div class="big">🛏️</div>还没有患者<br>点右上角 ＋ 一位一位建，或点上方「批量建床」整排粘贴</div>`;
+  if(!pts.length){
+    // 当前没有在院患者时，这一行一定画出来（哪怕还有已出院 / 转科的患者）。以前这时上面两块都不画，批量建床的入口会整个消失
+    h += `<div class="sect"><span>${outs.length?'当前没有在院患者':'还没有患者'}</span><span class="link" id="ward-bulk">📋 批量建床（粘贴 HIS 列表）</span></div>`;
+    h += `<div class="empty"><div class="big">🛏️</div>${outs.length?'现在没有在院的患者':'还没有患者'}<br>点右上角 ＋ 一位一位建，或点上方「批量建床」整排粘贴</div>`;
   }
   if(pts.length){
     h += `<div class="sect"><span>${curDept()?esc(curDept())+' · ':''}在院 ${pts.length} 人</span><span><span class="link" id="ward-bulk" style="margin-right:14px">📋 批量建床</span><span class="link" id="ward-dept">${curDept()?'切换科室':'设置科室'}</span></span></div>`;
@@ -479,6 +611,7 @@ function renderWard(){
   const wb = $('#ward-bulk'); if(wb) wb.onclick = bulkPatientSheet;
   $('#view-ward').querySelectorAll('.pt').forEach(el=>{
     el.onclick = ()=> openPatient(el.dataset.id);
+    el.querySelectorAll('[data-opd]').forEach(b=> b.onclick = e=>{ e.stopPropagation(); opDaySheet(ptById(b.dataset.opd)); });   // 点日期不进患者页
   });
   const et=$('#ent-todos'); if(et) et.onclick = ()=>{ if(!state.patients.length) return toast('先在病区建患者'); openTodosPage(); };
   const ev=$('#ent-voice'); if(ev) ev.onclick = ()=>{ if(!activePts().length) return toast('先在病区建患者'); voiceSheet(); };
@@ -486,37 +619,37 @@ function renderWard(){
   const eh=$('#ent-hand'); if(eh) eh.onclick = openHandPage;
 }
 function ptCard(p){
-  const n = openTodos(p.id).length;
+  const n = p.status==='在院' ? openTodos(p.id).length + openOrders(p.id).length : 0;   // 已出院 / 转科的患者不再显示待办角标（他们的待办不计入病区汇总）
   const st = p.status==='在院' ? '' :
-    `<span class="status-tag ${p.status==='已出院'?'out':'trans'}">${esc(p.status)}</span>`;
-  // 右侧信息列：性别·年龄 / 住院第几天 / 术后第几天（填了手术日期才有）/ VTE+出血风险色块（按最高风险定色）
-  const sideTxt = [ [p.sex, p.age].filter(Boolean).join(' · '),
-    stayTxt(p) || (p.admission ? md(p.admission)+' 入科' : ''),
-    postTxt(p) ? `<span class="day-post">${postTxt(p)}</span>` : '' ].filter(Boolean).join('<br>');
-  const risks = riskChips(p);
+    `<span class="status-tag ${p.status==='已出院'?'out':'trans'}">${esc(p.status)}${p.dischargedAt?' '+dtShort(p.dischargedAt):''}</span>`;
+  // 右侧：性别·年龄 ＋ “现在是哪一天”（点它定手术日）。左侧信息行：既往疾病、诊断（带手术 / 计划）
+  const sideTxt = [p.sex, p.age].filter(Boolean).join(' · ');
+  const past = pastDx(p), dx = [p.diagnosis, p.surgery].filter(Boolean).join(' ｜ ');
   return `<div class="card pt" data-id="${p.id}">
     <div class="bed"><div class="n">${esc(p.bed||'—')}</div><div class="t">床</div></div>
     <div class="mid">
       <div class="name">${esc(p.name||'未命名')}${st}</div>
-      <div class="dx">${esc([p.diagnosis,p.surgery].filter(Boolean).join(' ｜ ')||'未填诊断')}</div>
+      <div class="il"><span class="k">既往疾病</span><span class="v${past?'':' mut'}">${esc(past||'未填')}</span></div>
+      <div class="il"><span class="k">诊断</span><span class="v${dx?'':' mut'}">${esc(dx||'未填')}</span></div>
       <div class="note">${esc(p.note||'')}</div>
     </div>
-    <div class="side">${sideTxt?`<div class="s1">${sideTxt}</div>`:''}${risks}</div>
+    <div class="side">${sideTxt?`<div class="s1">${sideTxt}</div>`:''}${dayChip(p)}${p.status==='转科'&&p.transDept?`<div class="s1" style="margin-top:2px">转往 ${esc(p.transDept)}</div>`:''}</div>
     ${n?`<span class="badge">${n}</span>`:''}
   </div>`;
 }
-function riskChips(p){
-  const lv = x => x==='高危' ? 'hi' : (x==='中危' ? 'md' : (x==='低危' ? 'lo' : ''));
-  const parts = [];
-  if(p.vte) parts.push('VTE '+p.vte);
-  if(p.bleed) parts.push('出血 '+p.bleed);
-  if(!parts.length) return '';
-  const worst = ['高危','中危','低危'].find(k => parts.some(t=>t.includes(k))) || '中危';
-  return `<span class="risk-chip ${lv(worst)}">${esc(parts.join(' / '))}</span>`;
+/* 卡片右上角“现在是哪一天”，点一下弹手术日选择（opDaySheet）。三种状态：
+   没到手术日＝住院第 N 天（下面小字写拟哪天手术）；手术日；术后第 N 天（下面小字仍写住院第几天） */
+function dayChip(p){
+  if(p.status!=='在院') return '';
+  const stay = stayTxt(p) || (p.admission ? md(p.admission)+' 入科' : ''), post = postTxt(p);
+  if(post) return `<button class="day-chip ${post==='手术日'?'is-op':'is-post'}" data-opd="${p.id}">${post}</button>${stayTxt(p)?`<div class="s2">${stayTxt(p)}</div>`:''}`;
+  const plan = isISO(p.opDate) ? `<div class="s2">拟 ${md(p.opDate)} ${wdOf(p.opDate)} 手术</div>` : '';
+  return `<button class="day-chip${plan?' is-pre':''}${stay?'':' faint'}" data-opd="${p.id}">${stay||'定手术日'}</button>${plan}`;
 }
-/* 天数：入院当天算住院第 1 天；手术当天写"手术当天"、次日算术后第 1 天（要改口径只动这一处）。只在院患者计算 */
+/* 天数：入院当天算住院第 1 天；到了手术日期显示“手术日”、次日起算术后第 N 天（要改口径只动 postTxt 这一处）。只在院患者计算 */
 const isISO = s => /^\d{4}-\d{2}-\d{2}$/.test(String(s||''));
 const dayDiff = (from, to) => Math.round((new Date(to+'T00:00:00') - new Date(from+'T00:00:00')) / 86400000);
+const addDays = (iso, n) => { const d=new Date(iso+'T00:00:00'); d.setDate(d.getDate()+n); return isoToDate(d); };
 function stayDays(p){
   if(p.status!=='在院') return null;
   const t = today();
@@ -525,7 +658,26 @@ function stayDays(p){
   return (stay===null && post===null) ? null : { stay, post };
 }
 const stayTxt = p => { const d = stayDays(p); return d && d.stay ? '住院第 '+d.stay+' 天' : ''; };
-const postTxt = p => { const d = stayDays(p); if(!d || d.post===null) return ''; return d.post===0 ? '手术当天' : '术后第 '+d.post+' 天'; };
+const postTxt = p => { const d = stayDays(p); if(!d || d.post===null) return ''; return d.post===0 ? '手术日' : '术后第 '+d.post+' 天'; };
+const WD_NAMES = ['周日','周一','周二','周三','周四','周五','周六'];
+const wdOf = iso => { const d = new Date(iso+'T00:00:00'); return WD_NAMES[d.getDay()] || ''; };
+/* 既往疾病（卡片上的一行）：先看“既往疾病”栏（编辑患者里手填的短句，如 高血压、糖尿病）；没填就从「病史 → 既往史」的长文里提炼病名。
+   提炼办法：按分号、句号、换行切成小句，丢掉“否认……”这类小句和吸烟饮酒、家族史，剩下的每句只留病名（遇到“X 年”“X 余年”这类时间表述就截断） */
+function condensePast(text){
+  const out = [];
+  String(text||'').split(/[；;。\n]/).map(x=>x.trim()).filter(Boolean).forEach(cl=>{
+    if(/^(否认|无|未见|不详|不祥|平素|身体|体健|健康|吸烟|饮酒|戒烟|家族|父母|母亲|父亲|血压|血糖|最高|平时|目前)/.test(cl)) return;
+    let name = cl.split(/[，,]/)[0].trim();                                   // 先去掉“，口服××”这类后半句
+    name = name.replace(/\d+\s*(余)?\s*(年|个月|月|天|周)(以)?前/, '').trim();   // “20 年前胃大部切除”→“胃大部切除”
+    name = name.replace(/\s*\d+\s*(余)?\s*(年|个月|月|天|日|周)(半)?.*$/, '').trim();   // 截到“X 年”之前
+    name = name.replace(/(病史|史)$/, '').trim();
+    if(!name || name.length>16 || /过敏|家族/.test(name)) return;
+    out.push(name);
+  });
+  return [...new Set(out)].join('、');
+}
+const pastDx = p => { const v = String((p&&p.past)||'').trim(); if(v) return v;
+  const h = p&&p.history&&p.history.past; return h ? condensePast(h) : ''; };
 const RISK_LEVELS = ['高危','中危','低危'];
 const riskOpts = cur => { const cs = RISK_LEVELS.slice(); if(cur && !cs.includes(cur)) cs.push(cur);
   return '<option value="">不填</option>'+cs.map(x=>`<option ${cur===x?'selected':''}>${esc(x)}</option>`).join(''); };
@@ -533,7 +685,7 @@ const riskOpts = cur => { const cs = RISK_LEVELS.slice(); if(cur && !cs.includes
 /* ================= 渲染：待办 ================= */
 function renderTodos(){
   const pts = activePts();
-  const groups = pts.map(p=>({p, list:openTodos(p.id)})).filter(g=>g.list.length);
+  const groups = pts.map(p=>({p, list:openTodos(p.id), ords:openOrders(p.id)})).filter(g=>g.list.length||g.ords.length);
   let h = `<div class="quick">
     <select id="q-pt">${pts.map(p=>`<option value="${p.id}">${esc(ptName(p))}</option>`).join('')}</select>
     <input id="q-txt" placeholder="加待办，回车即存">
@@ -541,8 +693,8 @@ function renderTodos(){
   if(!pts.length) h = `<div class="empty"><div class="big">📝</div>先在「病区」里建患者，才能加待办</div>`;
   if(!groups.length && pts.length) h += `<div class="empty">全病区待办已清空 ✓</div>`;
   for(const g of groups){
-    h += `<div class="todo-group"><div class="g-head">${esc(ptName(g.p))}</div><div class="card" style="padding:2px 12px">` +
-      g.list.map(t=>todoRow(t,false)).join('') + `</div></div>`;
+    h += `<div class="todo-group"><div class="g-head">${esc(ptName(g.p))}<span class="link od-add" data-pid="${g.p.id}">＋医嘱</span></div><div class="card" style="padding:2px 12px">` +
+      g.ords.map(o=>orderRow(Object.assign({}, o, {patientId:g.p.id}),false)).join('') + g.list.map(t=>todoRow(t,false)).join('') + `</div></div>`;
   }
   const dones = state.todos.filter(t=>t.done).sort((a,b)=>b.doneAt-a.doneAt);
   if(dones.length){
@@ -552,7 +704,8 @@ function renderTodos(){
     }
   }
   $('#tp-body').innerHTML = h;
-  bindTodoOps($('#tp-body'));
+  bindTodoOps($('#tp-body')); bindOrderOps($('#tp-body'));
+  $('#tp-body').querySelectorAll('.od-add').forEach(b=> b.onclick=()=>{ const q = ptById(b.dataset.pid); if(q) orderSheet(q); });
   const qAdd = $('#q-add');
   if(qAdd){
     const doAdd = async ()=>{
@@ -796,63 +949,322 @@ function notesImportSheet(){
       };
     }});
 }
-/* 共性待办模板：meta.commonTodos 存条目数组；可应用到全部在院患者，新建患者自动带入 */
+/* 共性待办模板：按科室分开存——meta.commonTodosByDept＝{ 科室名: [条目…] }（没记科室的那一套归到 ""，界面上叫"未分科"）。
+   这个科室新建的患者自动带入本科室的模板，也可一键应用到本科室的全部在院患者；换了轮转科室就在弹层里切过去另建一套，或从别的科室带入。
+   条目＝纯文字（不带时间），或 {text, when, time}：when＝时间点（见 CT_WHEN），time＝几点（HH:mm）。
+   "从加进来那天算"的，加给患者时直接算成日期；"按入院 / 手术日期算"的，待办上只记规则、显示时按这位患者的日期现算——
+   手术日期后填、改期都能自动对上。
+   v2.18.0 之前模板不分科室（存在 meta.commonTodos），第一次打开时自动归到当时的当前科室名下，原件留着不删 */
+const TPL_NONE = '未分科';
+/* 只读：某个科室的模板清单（没有就给空数组），不在渲染时改数据。d＝科室名，空串＝未分科 */
+const tplHas = d => { const B = state.meta.commonTodosByDept, a = B && B[d||'']; return Array.isArray(a) ? a : []; };
+/* 读写：取某个科室的模板清单，没有就建一个空的 */
+function tplOf(d){
+  const m = state.meta; if(!m.commonTodosByDept || typeof m.commonTodosByDept!=='object') m.commonTodosByDept = {};
+  const k = d || ''; if(!Array.isArray(m.commonTodosByDept[k])) m.commonTodosByDept[k] = [];
+  return m.commonTodosByDept[k];
+}
+const tplFor = p => tplHas(p && p.dept);      // 患者所属科室的模板（没记科室的患者用"未分科"那一套）
+/* 模板弹层的科室下拉：出现过的科室（当前科室、患者、速记、套路、模板里出现过的） */
+const tplDepts = () => [...new Set([curDept(), state.lastDept, ...state.patients.map(p=>p.dept), ...state.notes.map(n=>n.dept),
+  ...state.plays.map(y=>y.dept), ...Object.keys(state.meta.commonTodosByDept||{})].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh'));
+/* 老数据迁移：v2.18.0 之前模板不分科室，第一次打开时归到当时的当前科室名下；原件 meta.commonTodos 留着不删 */
+function migrateTpl(){
+  const m = state.meta; if(m.tplDeptMigrated) return false;
+  m.tplDeptMigrated = true;
+  if(!m.commonTodosByDept && Array.isArray(m.commonTodos) && m.commonTodos.length) m.commonTodosByDept = { [curDept()||'']: m.commonTodos.slice() };
+  return true;
+}
+/* 备份 / 留存里的模板：新版是按科室的 commonTodosByDept；旧版是整份一份的 commonTodos（归到备份里的当前科室名下） */
+function tplFrom(data){
+  const d = data || {}, c = d.cfg || {};
+  if(d.commonTodosByDept && typeof d.commonTodosByDept==='object') return d.commonTodosByDept;
+  if(c.commonTodosByDept && typeof c.commonTodosByDept==='object') return c.commonTodosByDept;
+  const old = Array.isArray(d.commonTodos) ? d.commonTodos : (Array.isArray(c.commonTodos) ? c.commonTodos : null);
+  return old && old.length ? { [(d.curDept!==undefined ? d.curDept : c.curDept) || '']: old } : null;
+}
+const CT_WHEN = [
+  ['d0','当天'],['d1','第 2 天'],['d2','第 3 天'],
+  ['adm1','入院当天'],['adm2','入院第 2 天'],['adm3','入院第 3 天'],
+  ['pre1','术前 1 天'],['pre2','术前 2 天'],['op','手术当天'],['post1','术后第 1 天'],['post2','术后第 2 天'],
+  ['post3','术后第 3 天'],['post5','术后第 5 天'],['post7','术后第 7 天']];
+const ctWhenOpts = () => { const grp = [['d','从加进来那天算'],['adm','按入院日期算'],['x','按手术日期算']];
+  return '<option value="">不限时间</option>' + grp.map(([k,g])=>'<optgroup label="'+g+'">'
+    + CT_WHEN.filter(w=> k==='x' ? /^(pre|op|post)/.test(w[0]) : w[0].startsWith(k)).map(w=>'<option value="'+w[0]+'">'+w[1]+'</option>').join('')
+    + '</optgroup>').join(''); };
+const ctText = it => typeof it==='string' ? it : String((it&&it.text)||'');
+const ctWhen = it => (typeof it==='string'||!it) ? '' : String(it.when||'');
+const ctTime = it => (typeof it==='string'||!it) ? '' : String(it.time||'');
+const whenLabel = w => { const f = CT_WHEN.find(x=>x[0]===w); return f ? f[1] : ''; };
+const ctLabel = it => { const w = ctWhen(it); return w ? whenLabel(w)+(ctTime(it)?' '+ctTime(it):'') : ''; };
+/* 规则 → 这位患者的日期。按入院算的要有入院日期、按手术算的要有手术日期，没有就返回空（待办上先显示规则原文） */
+function ruleDate(rule, p){
+  const m = /^(adm|pre|post|op)(\d*)$/.exec(String(rule||'')); if(!m || !p) return '';
+  if(m[1]==='adm') return isISO(p.admission) ? addDays(p.admission, +m[2]-1) : '';
+  if(!isISO(p.opDate)) return '';
+  if(m[1]==='op') return p.opDate;
+  return m[1]==='pre' ? addDays(p.opDate, -m[2]) : addDays(p.opDate, +m[2]);
+}
+/* 待办的截止时间：带规则的现算，其余读存下来的 due（日期）/ dueTime（几点）。x.d＝日期，x.tm＝几点，x.label＝算不出日期时的规则原文 */
+function todoDue(t){
+  if(t.rule){ const d = ruleDate(t.rule, ptById(t.patientId)); return d ? {d, tm:t.time||''} : {d:'', tm:'', label:whenLabel(t.rule)}; }
+  return { d: t.due||'', tm: t.dueTime||'' };
+}
+const dueTxt = t => { const x = todoDue(t); return x.d ? md(x.d)+(x.tm?' '+x.tm:'')+'前' : (x.label||''); };
+const dueIso = t => { const x = todoDue(t); return x.d ? x.d+(x.tm?' '+x.tm:'') : (x.label||''); };
+const dueHtml = t => { const x = todoDue(t); if(!x.d) return x.label ? '<span class="due wait">'+esc(x.label)+'</span> ' : '';
+  return '<span class="due">'+esc(md(x.d))+(x.tm?' '+esc(x.tm):'')+'前</span> '; };
+/* 模板条目 → addTodo 的参数：文字、截止日期、几点、规则、规则带的几点 */
+function tplFields(it){
+  const text = ctText(it), when = ctWhen(it), time = ctTime(it);
+  if(!when) return [text, '', '', '', ''];
+  if(/^d\d$/.test(when)) return [text, addDays(today(), +when.slice(1)), time, '', ''];
+  return [text, '', '', when, time];
+}
+/* "一次粘贴多条"：每行一条，写成 事项｜时间点｜几点。分隔符认 ｜ 、| 、制表符；也可以把时间点写在行尾的括号里，如 入院心电图（入院当天） */
+const CT_WHEN_WORDS = [
+  [/^(当天|今天|第1天)$/, 'd0'], [/^(第[2二]天)$/, 'd1'], [/^(第[3三]天)$/, 'd2'],
+  [/^入院(当天|当日|第1天|日)$/, 'adm1'], [/^入院第[2二]天$/, 'adm2'], [/^入院第[3三]天$/, 'adm3'],
+  [/^术前第?1天$/, 'pre1'], [/^术前第?[2二]天$/, 'pre2'], [/^(手术当天|手术当日|手术日|术日|术后当天)$/, 'op'],
+  [/^术后第?1天$/, 'post1'], [/^术后第?[2二]天$/, 'post2'], [/^术后第?[3三]天$/, 'post3'], [/^术后第?5天$/, 'post5'], [/^术后第?7天$/, 'post7']];
+const ctWhenWord = w => { const x = String(w||'').replace(/\s+/g,''); if(!x) return '';
+  return (CT_WHEN_WORDS.find(([r]) => r.test(x)) || [null, '?'])[1]; };
+/* 几点的各种写法 → HH:mm（06:00、6点、6点半、14时、下午两点半这类里的中文数字不认，只认阿拉伯数字）；认不出返回空串 */
+function ctClock(v){
+  const x = String(v||'').trim();
+  let m = /^(\d{1,2}):(\d{2})(?::\d{2})?$/.exec(x);
+  if(m) return (+m[1]<24 && +m[2]<60) ? pad2(+m[1])+':'+m[2] : '';
+  m = /^(上午|早上|早晨|清晨|凌晨|中午|下午|傍晚|晚上|夜里)?(\d{1,2})(?:[:：](\d{2})|点(半|\d{1,2})?|时)$/.exec(x);
+  if(!m) return '';
+  let h = +m[2]; const mi = m[4]==='半' ? 30 : (m[4] ? +m[4] : (m[3] ? +m[3] : 0)), wd = m[1] || '';
+  if(/下午|傍晚|晚上|夜里/.test(wd) && h<12) h += 12;
+  if(wd==='中午' && h<11) h += 12;
+  if(wd==='凌晨' && h===12) h = 0;
+  return (h<24 && mi<60) ? pad2(h)+':'+pad2(mi) : '';
+}
+/* 返回 { items:[要加的条目], notes:[没认出来的写法], dup:[本科室已有同文字、不会重复加的] } */
+function parseTplLines(text, dept){
+  const have = new Set(tplHas(dept).map(ctText)), items = [], notes = [], dup = [];
+  String(text||'').split(/\r?\n/).forEach((raw, idx) => {
+    const line = raw.replace(/^\s*(?:[-*•·●▪◦]\s+|(?:\d{1,2}|[①-⑳])[\.、．)）]\s*)/, '').replace(/^[\u200b\ufeff]/, '').trim();
+    if(!line) return;
+    let parts = line.split(/[|｜\t]/).map(x => x.trim());
+    if(parts.length===1){ const m = /^(.*?)[（(]([^（）()]+)[)）]\s*$/.exec(line); if(m && ctWhenWord(m[2])!=='?' && ctWhenWord(m[2])) parts = [m[1].trim(), m[2].trim()]; }
+    const t = (parts[0]||'').trim(); if(!t) return;
+    let when = '', time = '';
+    for(const f of parts.slice(1)){
+      if(!f) continue;
+      const ck = ctClock(f);
+      if(ck && !time){ time = ck; continue; }
+      const w = ctWhenWord(f);
+      if(w && w!=='?' && !when){ when = w; continue; }
+      notes.push('第 '+(idx+1)+' 行的「'+f+'」没认出，已忽略（时间点写当天、入院当天、术前 1 天、手术当天、术后第 N 天这类；几点写 06:00 或 6 点）');
+    }
+    if(have.has(t)){ dup.push(t); return; }
+    have.add(t);
+    items.push(when ? {text:t, when, time} : t);
+  });
+  return { items, notes, dup };
+}
 function commonTodosSheet(){
-  const list = state.meta.commonTodos || [];
+  if(state.tplDept===undefined) state.tplDept = curDept()||'';
+  const dept = state.tplDept, list = tplOf(dept), dName = dept || TPL_NONE;
+  const opts = [];
+  if(!dept || tplHas('').length) opts.push(['', TPL_NONE]);
+  for(const d of tplDepts()) opts.push([d, d + (d===curDept() ? '（当前科室）' : '')]);
+  const others = [['', TPL_NONE], ...tplDepts().map(d=>[d,d])].filter(([k]) => k!==dept && tplHas(k).length);
+  const pts = state.patients.filter(p=>p.status==='在院' && (p.dept||'')===dept).sort(sortPt);
   sheet({ title:'📋 共性待办模板', okText:'保存模板', body:`<div class="form">
-      <div class="tip">每个患者都要做的常规事项（如 心电图、抽血、术前谈话）做成模板：新建患者自动带入，也可一键应用到当前全部在院患者。</div>
+      <label>科室（每个科室一套模板）</label>
+      <select id="ct-dept">${opts.map(([v,t])=>`<option value="${esc(v)}" ${v===dept?'selected':''}>${esc(t)}</option>`).join('')}</select>
+      <div class="tip">「${esc(dName)}」每个患者都要做的常规事项（如 心电图、抽血、术前谈话）做成模板：这个科室新建的患者自动带入，也可一键应用到这个科室的全部在院患者。换了轮转科室，在上面切过去另建一套，或点「从其他科室带入」。下拉里没有的科室名，先去病区页「切换科室」里加。</div>
       <div class="quick">
-        <input id="ct-txt" placeholder="添加一条共性待办，如 心电图">
+        <input id="ct-txt" placeholder="添加一条共性待办，如 复查血常规">
         <button class="btn" id="ct-add">加</button></div>
+      <div style="display:flex;gap:8px;align-items:center;margin:-4px 0 12px">
+        <span style="font-size:13px;color:var(--c-sub);flex:0 0 auto">时间</span>
+        <select id="ct-when" style="flex:1;min-width:0;width:auto;border:1px solid var(--c-line);border-radius:10px;padding:9px 6px;background:#fff;font-size:13px">${ctWhenOpts()}</select>
+        <input type="time" id="ct-time" style="flex:0 0 108px;width:auto;border:1px solid var(--c-line);border-radius:10px;padding:9px 8px;background:#fff;font-size:13px">
+      </div>
       ${list.length?list.map((t,i)=>`<div class="todo" data-i="${i}">
-        <div class="txt"><div class="t1">${esc(t)}</div></div>
+        <div class="txt"><div class="t1">${esc(ctText(t))}</div>${ctLabel(t)?`<div class="t2"><span class="due wait">${esc(ctLabel(t))}</span></div>`:''}</div>
         <button class="del" data-op="del">✕</button></div>`).join('')
-        :'<div class="empty" style="padding:12px">还没有模板条目</div>'}
-      <button class="btn block" id="ct-apply" style="margin-top:10px" ${list.length?'':'disabled'}>➕ 应用到全部在院患者（${activePts().length} 人）</button>
-      <div class="tip" style="margin-top:6px">应用时按文字去重：患者已有同文待办的不重复添加。</div>
+        :'<div class="empty" style="padding:12px">这个科室还没有模板条目</div>'}
+      <button class="btn block" id="ct-apply" style="margin-top:10px" ${list.length?'':'disabled'}>➕ 应用到${esc(dName)}的在院患者（${pts.length} 人）</button>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="btn ghost" style="flex:1" id="ct-paste-btn">📥 一次粘贴多条</button>
+        <button class="btn ghost" style="flex:1" id="ct-copy-btn" ${others.length?'':'disabled'}>从其他科室带入</button></div>
+      <div id="ct-paste-box" style="display:none;margin-top:8px">
+        <textarea id="ct-paste" style="min-height:96px" placeholder="每行一条，写成：事项｜时间点｜几点&#10;例如：入院心电图｜入院当天&#10;复查血常规｜术后第1天｜06:00"></textarea>
+        <button class="btn ghost block" id="ct-paste-go" style="margin-top:6px">解析预览</button>
+        <div id="ct-paste-list" style="margin-top:6px"></div>
+        <button class="btn block" id="ct-paste-add" style="display:none;margin-top:6px">加入所选条目</button>
+        <div id="ct-paste-err" style="font-size:13px;margin-top:6px;white-space:pre-wrap"></div></div>
+      <div id="ct-copy-box" style="display:none;margin-top:8px">
+        <div class="quick" style="margin-bottom:0"><select id="ct-copy-from">${others.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}（${tplHas(v).length} 条）</option>`).join('')}</select><button class="btn" id="ct-copy-go">带入</button></div>
+        <div class="tip" style="margin-top:6px">把那个科室的条目复制到「${esc(dName)}」（同文字的不重复加），再按本科室的习惯删改。</div></div>
+      <div class="tip" style="margin-top:8px">应用时按文字去重：患者已有同文待办的不重复添加。带时间的条目，加给每位患者时按他的入院 / 手术日期算出截止时间；手术日期还没填的，填上后自动算。</div>
       <div id="ct-err" style="color:var(--c-danger);font-size:13px;margin-top:6px"></div></div>`,
     onOk: async el=>{ await metaPut(state.meta); renderMore(); return true; },
     onMount: el=>{
       const refresh = ()=>{ closeSheet(); commonTodosSheet(); };
+      el.querySelector('#ct-dept').onchange = e=>{ state.tplDept = e.target.value; refresh(); };
       el.querySelector('#ct-add').onclick = async ()=>{
         const v = el.querySelector('#ct-txt').value.trim();
         if(!v) return toast('先填内容');
-        state.meta.commonTodos = state.meta.commonTodos || [];
-        state.meta.commonTodos.push(v);
-        await metaPut(state.meta); refresh();
+        const w = el.querySelector('#ct-when').value, time = el.querySelector('#ct-time').value;
+        const when = (w || !time) ? w : 'd0';   // 只填了几点、没选时间点的＝当天
+        tplOf(dept).push(when ? {text:v, when, time} : v);
+        await metaPut(state.meta); renderMore(); refresh();
       };
       el.querySelectorAll('[data-op=del]').forEach(b=>{
         b.onclick = async ()=>{
           const i = +b.closest('.todo').dataset.i;
-          state.meta.commonTodos.splice(i,1);
-          await metaPut(state.meta); refresh();
+          list.splice(i,1);
+          await metaPut(state.meta); renderMore(); refresh();
         };
       });
       el.querySelector('#ct-apply').onclick = async ()=>{
         if(!list.length) return;
-        const pts = activePts();
-        if(!pts.length) return toast('病区没有在院患者');
-        if(!await confirmBox(`将为 ${pts.length} 位在院患者各添加 ${list.length} 条待办（已有同文待办的不重复加）。确定？`)) return;
+        if(!pts.length) return toast('「'+dName+'」现在没有在院患者');
+        if(!await confirmBox(`将为 ${dName} 的 ${pts.length} 位在院患者各添加 ${list.length} 条待办（已有同文待办的不重复加）。确定？`)) return;
         let added = 0;
         for(const p of pts){
           const have = new Set(state.todos.filter(t=>t.patientId===p.id && !t.done).map(t=>t.text));
-          for(const txt of list){
-            if(have.has(txt)) continue;
-            await addTodo(p.id, txt); added++;
+          const base = Date.now();   // 倒着加：列表是“新建的在上”，这样模板第一行排在最上面
+          for(let i=list.length-1;i>=0;i--){
+            const it = list[i];
+            if(have.has(ctText(it))) continue;
+            await addTodo(p.id, ...tplFields(it), base-i); added++;
           }
         }
         renderAll();
         el.querySelector('#ct-err').style.color='var(--c-main)';
         el.querySelector('#ct-err').textContent = '✅ 已添加 '+added+' 条待办';
       };
+      // 一次粘贴多条
+      let parsed = [];
+      const toggle = (id, other) => { const a = el.querySelector(id), b = el.querySelector(other);
+        a.style.display = a.style.display==='none' ? 'block' : 'none'; b.style.display = 'none'; };
+      el.querySelector('#ct-paste-btn').onclick = ()=>{ toggle('#ct-paste-box', '#ct-copy-box'); el.querySelector('#ct-paste').focus(); };
+      el.querySelector('#ct-copy-btn').onclick = ()=>toggle('#ct-copy-box', '#ct-paste-box');
+      el.querySelector('#ct-paste-go').onclick = ()=>{
+        const r = parseTplLines(el.querySelector('#ct-paste').value, dept);
+        parsed = r.items;
+        el.querySelector('#ct-paste-list').innerHTML = r.items.map((it,i)=>`<label style="display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--c-line);font-size:14px">
+            <input type="checkbox" checked data-pi="${i}" style="margin-top:3px"><span>${esc(ctText(it))}${ctLabel(it)?` <span style="color:var(--c-sub);font-size:12px">${esc(ctLabel(it))}</span>`:''}</span></label>`).join('');
+        const add = el.querySelector('#ct-paste-add');
+        add.style.display = r.items.length ? 'block' : 'none';
+        add.textContent = '加入所选 '+r.items.length+' 条';
+        const err = el.querySelector('#ct-paste-err');
+        err.style.color = r.notes.length ? 'var(--c-danger)' : 'var(--c-sub)';
+        err.textContent = [ r.items.length ? '' : '没有可加入的条目', ...r.notes, r.dup.length ? ('这里已经有同文字的、不重复加：'+r.dup.join('、')) : '' ].filter(Boolean).join('\n');
+      };
+      el.querySelector('#ct-paste-add').onclick = async ()=>{
+        const picks = parsed.filter((it,i)=>{ const cb = el.querySelector('input[data-pi="'+i+'"]'); return cb && cb.checked; });
+        if(!picks.length) return toast('没有勾选任何条目');
+        tplOf(dept).push(...picks);
+        await metaPut(state.meta); renderMore(); refresh(); toast('已加入 '+picks.length+' 条');
+      };
+      el.querySelector('#ct-copy-go').onclick = async ()=>{
+        const from = el.querySelector('#ct-copy-from').value, arr = tplOf(dept), have = new Set(arr.map(ctText));
+        let n = 0;
+        for(const it of tplHas(from)){ if(have.has(ctText(it))) continue; have.add(ctText(it)); arr.push(it); n++; }
+        if(!n) return toast('「'+(from||TPL_NONE)+'」的条目这里都已经有了');
+        await metaPut(state.meta); renderMore(); refresh(); toast('带入 '+n+' 条');
+      };
     }});
 }
-/* 新建患者时自动带入共性待办 */
+/* --- 常用医嘱库（每个科室一套）：加条目、一次粘贴多条、从其他科室带入 --- */
+function orderLibSheet(openDept){
+  if(openDept!==undefined) state.libDept = openDept;   // 从患者的加医嘱面板进来时，直接开到这位患者所属的科室
+  else if(state.libDept===undefined) state.libDept = curDept()||'';
+  const dept = state.libDept, list = libOf(dept), dName = dept || TPL_NONE;
+  const opts = [];
+  if(!dept || libHas('').length) opts.push(['', TPL_NONE]);
+  for(const d of libDepts()) opts.push([d, d + (d===curDept() ? '（当前科室）' : '')]);
+  const others = [['', TPL_NONE], ...libDepts().map(d=>[d,d])].filter(([k]) => k!==dept && libHas(k).length);
+  const typeOpts = cur => ORDER_TYPES.map(([k,v])=>`<option value="${k}" ${cur===k?'selected':''}>${v}</option>`).join('');
+  // 按类型的固定顺序显示；i＝这一条在 list 里的位置（删除时用）
+  const rows = ORDER_TYPES.reduce((a,[k])=>a.concat(list.map((it,i)=>({it,i})).filter(x=>x.it.type===k)), [])
+    .concat(list.map((it,i)=>({it,i})).filter(x=>!isOrderType(x.it.type)));
+  sheet({ title:'📝 常用医嘱', okText:'完成',
+    body:`<div class="form">
+      <label>科室（每个科室一套）</label>
+      <select id="ol-dept">${opts.map(([v,t])=>`<option value="${esc(v)}" ${v===dept?'selected':''}>${esc(t)}</option>`).join('')}</select>
+      <div class="tip">常开的医嘱、检查、检验的写法存在这里，给患者加医嘱时点一下就加上。类型只是提醒你在 HIS 的哪个栏目里开；下拉里没有的科室名，先去病区页「切换科室」里加。</div>
+      <div class="quick" style="margin-top:10px">
+        <select id="ol-type" style="flex:0 0 92px;width:auto">${typeOpts('嘱托')}</select>
+        <input id="ol-txt" placeholder="添加一条，如 胸部正侧位片">
+        <button class="btn" id="ol-add">加</button></div>
+      ${rows.length?ORDER_TYPES.map(([k,v])=>{ const arr = rows.filter(r=>r.it.type===k);
+        return arr.length?`<div class="sect" style="margin-top:10px"><span>${v}（${arr.length}）</span></div><div class="card" style="padding:2px 12px">`+arr.map(r=>`<div class="todo" data-i="${r.i}"><div class="txt"><div class="t1">${esc(r.it.text)}</div></div><button class="del" data-op="del">✕</button></div>`).join('')+'</div>':''; }).join(''):'<div class="empty" style="padding:16px">「'+esc(dName)+'」还没有常用医嘱</div>'}
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="btn ghost" style="flex:1" id="ol-paste-btn">📥 一次粘贴多条</button>
+        <button class="btn ghost" style="flex:1" id="ol-copy-btn" ${others.length?'':'disabled'}>从其他科室带入</button></div>
+      <div id="ol-paste-box" style="display:none;margin-top:8px">
+        <textarea id="ol-paste" style="min-height:96px" placeholder="每行一条，写成：类型｜内容&#10;例如：嘱托｜糖盐＋胰岛素 400IU&#10;检查｜胸部正侧位片"></textarea>
+        <button class="btn ghost block" id="ol-paste-go" style="margin-top:6px">解析预览</button>
+        <div id="ol-paste-list" style="margin-top:6px"></div>
+        <button class="btn block" id="ol-paste-add" style="display:none;margin-top:6px">加入所选条目</button>
+        <div id="ol-paste-err" style="font-size:13px;margin-top:6px;white-space:pre-wrap"></div></div>
+      <div id="ol-copy-box" style="display:none;margin-top:8px">
+        <div class="quick" style="margin-bottom:0"><select id="ol-copy-from" style="flex:1;min-width:0;width:auto">${others.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}（${libHas(v).length} 条）</option>`).join('')}</select><button class="btn" id="ol-copy-go">带入</button></div>
+        <div class="tip" style="margin-top:6px">把那个科室的条目复制到「${esc(dName)}」（类型和内容都一样的不重复加），再按本科室的习惯删改。</div></div>
+      <div id="ol-err" style="color:var(--c-danger);font-size:13px;margin-top:6px"></div></div>`,
+    onOk: async ()=>{ await metaPut(state.meta); renderAll(); return true; },
+    onMount: el=>{
+      const refresh = ()=>{ closeSheet(); orderLibSheet(); };
+      el.querySelector('#ol-dept').onchange = e=>{ state.libDept = e.target.value; refresh(); };
+      el.querySelector('#ol-add').onclick = async ()=>{
+        const v = el.querySelector('#ol-txt').value.trim(); if(!v) return toast('先写内容');
+        list.push({type:el.querySelector('#ol-type').value, text:v});
+        await metaPut(state.meta); renderMore(); refresh();
+      };
+      el.querySelectorAll('[data-op=del]').forEach(b=>{
+        b.onclick = async ()=>{ list.splice(+b.closest('.todo').dataset.i,1); await metaPut(state.meta); renderMore(); refresh(); };
+      });
+      let parsed = [];
+      const toggle = (id, other) => { const a = el.querySelector(id), b = el.querySelector(other);
+        a.style.display = a.style.display==='none' ? 'block' : 'none'; b.style.display = 'none'; };
+      el.querySelector('#ol-paste-btn').onclick = ()=>{ toggle('#ol-paste-box','#ol-copy-box'); el.querySelector('#ol-paste').focus(); };
+      el.querySelector('#ol-copy-btn').onclick = ()=>toggle('#ol-copy-box','#ol-paste-box');
+      el.querySelector('#ol-paste-go').onclick = ()=>{
+        const r = parseLibLines(el.querySelector('#ol-paste').value, dept);
+        parsed = r.items;
+        el.querySelector('#ol-paste-list').innerHTML = r.items.map((it,i)=>{
+          return `<label style="display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--c-line);font-size:14px">
+            <input type="checkbox" checked data-pi="${i}" style="margin-top:3px"><span><span class="otag ot${Math.max(0, ORDER_TYPES.findIndex(x=>x[0]===it.type))}">${esc(orderTypeLabel(it.type))}</span>${esc(it.text)}</span></label>`; }).join('');
+        const add = el.querySelector('#ol-paste-add');
+        add.style.display = r.items.length ? 'block' : 'none';
+        add.textContent = '加入所选 '+r.items.length+' 条';
+        const err = el.querySelector('#ol-paste-err');
+        err.style.color = r.notes.length ? 'var(--c-danger)' : 'var(--c-sub)';
+        err.textContent = [ r.items.length ? '' : '没有可加入的条目', ...r.notes, r.dup.length ? ('这里已经有同样的、不重复加：'+r.dup.join('、')) : '' ].filter(Boolean).join('\n');
+      };
+      el.querySelector('#ol-paste-add').onclick = async ()=>{
+        const picks = parsed.filter((it,i)=>{ const cb = el.querySelector('input[data-pi="'+i+'"]'); return cb && cb.checked; });
+        if(!picks.length) return toast('没有勾选任何条目');
+        list.push(...picks); await metaPut(state.meta); renderMore(); refresh(); toast('已加入 '+picks.length+' 条');
+      };
+      el.querySelector('#ol-copy-go').onclick = async ()=>{
+        const from = el.querySelector('#ol-copy-from').value, have = new Set(list.map(libKey));
+        let n = 0;
+        for(const it of libHas(from)){ if(have.has(libKey(it))) continue; have.add(libKey(it)); list.push(Object.assign({}, it)); n++; }
+        if(!n) return toast('「'+(from||TPL_NONE)+'」的条目这里都已经有了');
+        await metaPut(state.meta); renderMore(); refresh(); toast('带入 '+n+' 条');
+      };
+    }});
+}
+
+/* 新建患者时自动带入他所属科室的共性待办 */
 async function applyCommonTodos(pid){
-  const list = state.meta.commonTodos || [];
-  for(const txt of list) await addTodo(pid, txt);
+  const list = tplFor(ptById(pid));
+  const base = Date.now();   // 倒着加，患者页里才按模板顺序从上往下显示（列表是新建的在上）
+  for(let i=list.length-1;i>=0;i--) await addTodo(pid, ...tplFields(list[i]), base-i);
   return list.length;
 }
+
 /* 编辑速记（文本/类型/科室均可改） */
 function noteEditSheet(n){
   const depts = [...new Set(state.notes.map(x=>x.dept).filter(Boolean))];
@@ -934,7 +1346,10 @@ function handData(){
     .sort((a,b)=> String(a.date||'').localeCompare(String(b.date||'')) || (a.createdAt||0)-(b.createdAt||0));
   const imps = state.exams.filter(x=>x.important && inWard(x.patientId))
     .sort((a,b)=> String(b.date||'').localeCompare(String(a.date||'')) || (b.createdAt||0)-(a.createdAt||0));
-  return { pts, news, ops, pend, imps, hiVte: pts.filter(p=>p.vte==='高危'), hiBleed: pts.filter(p=>p.bleed==='高危'), todos: openTodoAll() };
+  // 今日出院 / 转科：按记下的出院、转科时间算，只算今天的
+  const gone = state.patients.filter(p=>p.status!=='在院' && p.dischargedAt && isoToDate(p.dischargedAt)===t && inCurDept(p)).sort((a,b)=>a.dischargedAt-b.dischargedAt);
+  const goneOut = gone.filter(p=>p.status!=='转科'), goneTrans = gone.filter(p=>p.status==='转科');
+  return { pts, news, ops, pend, imps, goneOut, goneTrans, hiVte: pts.filter(p=>p.vte==='高危'), hiBleed: pts.filter(p=>p.bleed==='高危'), todos: openTodoAll(), orders: openOrderAll() };
 }
 function buildHandText(){
   const d = handData();
@@ -945,10 +1360,20 @@ function buildHandText(){
   L.push('在院 '+d.pts.length+' 人'
     +(d.news.length?'；新入 '+d.news.length+'：'+list(d.news, nm):'')
     +(d.ops.length?'；术后 '+d.ops.length+'：'+list(d.ops, p=>nm(p)+'（'+postTxt(p)+'）'):''));
+  if(d.goneOut.length||d.goneTrans.length){
+    L.push((d.goneOut.length?'今日出院 '+d.goneOut.length+'：'+list(d.goneOut, p=>nm(p)+'（'+hhmm(p.dischargedAt)+'）'):'')
+      +(d.goneOut.length&&d.goneTrans.length?'；':'')
+      +(d.goneTrans.length?'今日转科 '+d.goneTrans.length+'：'+list(d.goneTrans, p=>nm(p)+'（'+hhmm(p.dischargedAt)+(p.transDept?' 转'+p.transDept:'')+'）'):''));
+  }
   L.push('待回报检查 '+d.pend.length+' 项'+(d.pend.length?'：'+d.pend.map(x=>xnm(x)+' '+x.title+'（'+md(x.date)+'）').join('；'):''));
   L.push('标为重要的结果 '+d.imps.length+' 项'+(d.imps.length?'：'+d.imps.map(x=>xnm(x)+' '+x.title+'：'+String(x.findings||'').split('\n')[0]).join('；'):''));
   L.push('VTE 高危 '+d.hiVte.length+' 人'+(d.hiVte.length?'：'+list(d.hiVte, nm):'')+'；出血高危 '+d.hiBleed.length+' 人'+(d.hiBleed.length?'：'+list(d.hiBleed, nm):''));
-  L.push('未完成待办 '+d.todos.length+' 条'+(d.todos.length?'：'+d.todos.map(x=>xnm(x)+' '+x.text).join('；'):''));
+  L.push('未完成待办 '+d.todos.length+' 条'+(d.todos.length?'：'+d.todos.map(x=>xnm(x)+' '+x.text+(dueTxt(x)?'（'+dueTxt(x)+'）':'')).join('；'):''));
+  if(d.orders.length){
+    const by = {};   // 按患者归并：603床·甲 [嘱托]…、[护理]…；605床·乙 …
+    for(const x of d.orders) (by[x.patientId] = by[x.patientId] || []).push(orderLine(x));
+    L.push('待开医嘱 '+d.orders.length+' 条：'+Object.keys(by).map(pid=>xnm({patientId:pid})+' '+by[pid].join('、')).join('；'));
+  }
   return L.join('\n');
 }
 function openHandPage(){ renderHand(); $('#hand-page').classList.add('on'); }
@@ -968,10 +1393,14 @@ function renderHand(){
     <div class="card" style="padding:2px 12px">${d.pend.length?d.pend.map(x=>row(x)).join(''):'<div class="empty" style="padding:18px">没有待回报的检查</div>'}</div>
     <div class="sect"><span>标为重要的结果（${d.imps.length}）</span></div>
     <div class="card" style="padding:2px 12px">${d.imps.length?d.imps.map(x=>row(x, `<div style="font-size:12px;color:var(--c-sub);margin-top:2px">${esc(String(x.findings||'').split('\n')[0])}</div>`)).join(''):'<div class="empty" style="padding:18px">没有标为重要的结果</div>'}</div>
+    ${d.goneOut.length+d.goneTrans.length?`<div class="sect"><span>今日出院 / 转科（${d.goneOut.length+d.goneTrans.length}）</span></div>
+    <div class="card" style="padding:2px 12px">${[...d.goneOut,...d.goneTrans].sort((a,b)=>a.dischargedAt-b.dischargedAt).map(p=>`<div class="hand-row" data-pid="${p.id}"><span class="hr-b">${esc(ptName(p))}</span><span class="hr-t">${p.status==='转科'?('转科'+(p.transDept?' → '+esc(p.transDept):'')):'出院'}</span><span class="hr-x">${esc(hhmm(p.dischargedAt))}</span></div>`).join('')}</div>`:''}
     <div class="sect"><span>未完成待办（${d.todos.length}）</span></div>
-    <div class="card" style="padding:2px 12px">${d.todos.length?d.todos.map(x=>`<div class="hand-row" data-pid="${x.patientId||''}"><span class="hr-b">${esc(xnm(x))}</span><span class="hr-t">${esc(x.text)}</span></div>`).join(''):'<div class="empty" style="padding:18px">没有未完成的待办</div>'}</div>
+    <div class="card" style="padding:2px 12px">${d.todos.length?d.todos.map(x=>`<div class="hand-row" data-pid="${x.patientId||''}"><span class="hr-b">${esc(xnm(x))}</span><span class="hr-t">${esc(x.text)}</span>${dueTxt(x)?`<span class="hr-x">${esc(dueTxt(x))}</span>`:''}</div>`).join(''):'<div class="empty" style="padding:18px">没有未完成的待办</div>'}</div>
+    ${d.orders.length?`<div class="sect"><span>待开医嘱（${d.orders.length}）</span></div>
+    <div class="card" style="padding:2px 12px">${d.orders.map(x=>`<div class="hand-row" data-pid="${x.patientId}" data-tab="ord"><span class="hr-b">${esc(xnm(x))}</span><span class="hr-t">${esc(orderLine(x))}</span></div>`).join('')}</div>`:''}
     <div style="height:24px"></div>`;
-  $('#hp-body').querySelectorAll('.hand-row[data-pid]').forEach(el=>{ el.onclick = ()=>{ const id = el.dataset.pid; if(!ptById(id)) return; $('#hand-page').classList.remove('on'); openPatientTab(id, 'exam'); }; });
+  $('#hp-body').querySelectorAll('.hand-row[data-pid]').forEach(el=>{ el.onclick = ()=>{ const id = el.dataset.pid; if(!ptById(id)) return; $('#hand-page').classList.remove('on'); openPatientTab(id, el.dataset.tab || (ptById(id).status!=='在院'?'ov':'exam')); }; });
 }
 function openNotesPage(){ renderNotes(); $('#notes-page').classList.add('on'); }
 function todoRow(t, doneView){
@@ -983,7 +1412,7 @@ function todoRow(t, doneView){
       <div class="t1">${esc(t.text)}</div>
       <div class="t2">${doneView
         ? `完成于 ${md(isoToDate(t.doneAt))}`
-        : `${p&&p.status!=='在院'?esc(ptName(p))+' · ':''}${t.due?`<span class="due">${md(t.due)}前</span> `:''}${fmtCreated(t.createdAt)}`}</div>
+        : `${p&&p.status!=='在院'?esc(ptName(p))+' · ':''}${dueHtml(t)}${fmtCreated(t.createdAt)}`}</div>
     </div>
     ${canArchive?`<button class="arc" data-op="arc">→档</button>`:''}
     <button class="del" data-op="del">✕</button>
@@ -992,10 +1421,10 @@ function todoRow(t, doneView){
 const isoToDate = ts => { const d=new Date(ts); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
 const fmtCreated = ts => { const d=isoToDate(ts); return d===today()?'今天建的':md(d)+'建的'; };
 function refreshPBodyIfOpen(){
-  if(state.cur && $('#ppage').classList.contains('on') && state.pTab==='ov') renderPBody();
+  if(state.cur && $('#ppage').classList.contains('on') && (state.pTab==='ov'||state.pTab==='ord')) renderPBody();
 }
 function bindTodoOps(root){
-  root.querySelectorAll('.todo').forEach(row=>{
+  root.querySelectorAll('.todo:not(.ord)').forEach(row=>{
     const id = row.dataset.id;
     row.querySelector('[data-op=toggle]').onclick = async ()=>{
       const t = state.todos.find(x=>x.id===id); if(!t) return;
@@ -1014,8 +1443,10 @@ function bindTodoOps(root){
     };
   });
 }
-async function addTodo(pid, text, due=''){
-  const t = { id:uid(), patientId:pid, text, due, done:false, doneAt:null, createdAt:Date.now() };
+/* due＝截止日期（YYYY-MM-DD），dueTime＝几点（HH:mm）；rule / time＝来自共性待办模板、按入院或手术日期算的规则及其钟点 */
+/* 最后一个参数可指定建立时间：模板批量带入时按模板顺序倒排，列表（新建的在上）才显示成模板的先后 */
+async function addTodo(pid, text, due='', dueTime='', rule='', time='', createdAt=''){
+  const t = { id:uid(), patientId:pid, text, due, dueTime, rule:rule||null, time:time||'', done:false, doneAt:null, createdAt:createdAt||Date.now() };
   await txPut('todos', t); state.todos.push(t); await markChange();
 }
 
@@ -1030,7 +1461,7 @@ function renderMore(){
   </div>
   <div class="card stat">
     <div><div class="v">${activePts().length}</div><div class="k">在院患者</div></div>
-    <div><div class="v">${openTodoAll().length}</div><div class="k">未办待办</div></div>
+    <div><div class="v">${openTodoAll().length + openOrderAll().length}</div><div class="k">未办待办</div></div>
     <div><div class="v ${chg?'warn':''}">${chg}</div><div class="k">未备份改动</div></div>
   </div>
   ${chg ? `<div class="card tip" style="border:1px solid #f0d9b5;background:#fdf8ef">⚠️ 距上次备份已有 <b>${chg}</b> 条改动。建议现在导出一次备份。</div>` : ''}
@@ -1043,7 +1474,8 @@ function renderMore(){
   <div class="card menu">
     <button class="mi" id="mi-ai"><span>🤖 Provider</span><span class="r ${aiKeyFor()?'':'warn'}">${aiKeyFor()?'已配置':'未配置'}</span></button>
     <button class="mi" id="mi-plays"><span>📐 科室套路（AI 参考）</span><span class="r">${state.plays.length} 条</span></button>
-    <button class="mi" id="mi-common"><span>📋 共性待办模板</span><span class="r">${(state.meta.commonTodos||[]).length} 条</span></button>
+    <button class="mi" id="mi-common"><span>📋 共性待办模板</span><span class="r">${esc(curDept()||TPL_NONE)} ${tplHas(curDept()).length} 条</span></button>
+    <button class="mi" id="mi-orderlib"><span>📝 常用医嘱</span><span class="r">${esc(curDept()||TPL_NONE)} ${libHas(curDept()).length} 条</span></button>
     <button class="mi" id="mi-pin"><span>🔒 PIN 锁</span><span class="r ${m.pinHash?'':'warn'}">${m.pinHash?'已开启':'未开启'}</span></button>
     <button class="mi" id="mi-out"><span>🏥 已出院 / 转科管理</span><span class="r">${outPts().length} 人</span></button>
   </div>
@@ -1062,6 +1494,7 @@ function renderMore(){
   $('#mi-ai').onclick = aiSheet;
   $('#mi-plays').onclick = playsSheet;
   $('#mi-common').onclick = commonTodosSheet;
+  $('#mi-orderlib').onclick = orderLibSheet;
   $('#mi-pin').onclick = pinSheet;
   $('#mi-out').onclick = outSheet;
 }
@@ -1135,7 +1568,7 @@ function outSheet(){
     title:`已出院 / 转科（${outs.length}）`,
     body: outs.length ? `<div class="sheet-act">` + outs.map(p=>`
       <div style="display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--c-line);padding:8px 2px">
-        <div style="flex:1"><b>${esc(ptName(p))}</b><div style="font-size:12px;color:var(--c-sub)">${esc(p.status)}${p.transDept?(' · 转往'+esc(p.transDept)):''}${p.dischargedAt?(' · '+md(isoToDate(p.dischargedAt))):''}</div></div>
+        <div style="flex:1"><b>${esc(ptName(p))}</b><div style="font-size:12px;color:var(--c-sub)">${esc(p.status)}${p.transDept?(' · 转往'+esc(p.transDept)):''}${p.dischargedAt?(' · '+dtShort(p.dischargedAt)):''}</div></div>
         <button class="btn sm ghost" data-act="back" data-id="${p.id}">恢复在院</button>
         <button class="btn sm danger" data-act="kill" data-id="${p.id}">彻底删除</button>
       </div>`).join('') + `</div>` : `<div class="empty">没有出院患者</div>`,
@@ -1162,7 +1595,7 @@ function deptSheet(){
   ].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh'));
   sheet({ title:'🏥 当前科室（轮转切换）', okText:'切换到这里',
     body:`<div class="form">
-      <div class="tip">你转到哪个科，就切到哪个科：病区、待办、统计只显示这个科的患者；新速记自动归到这个科；AI 套路也按科室管理。之前科室的数据全部保留，随时切回来看。</div>
+      <div class="tip">你转到哪个科，就切到哪个科：病区、待办、统计只显示这个科的患者；新速记自动归到这个科；AI 套路、共性待办模板、常用医嘱也都是每个科室一套。之前科室的数据全部保留，随时切回来看。</div>
       <label>选择科室（下拉选择，或选「新增」自己填）</label>
       <select id="dp-sel">
         ${depts.map(d=>`<option value="${esc(d)}" ${d===curDept()?'selected':''}>${esc(d)}</option>`).join('')}
@@ -1181,7 +1614,7 @@ function deptSheet(){
           <button class="btn sm danger" data-dm="del" data-d="${esc(d)}">删除</button>
         </div>`).join('') || '<div class="empty" style="padding:10px">还没有科室</div>'}
       </div>
-      <div class="tip" style="margin-top:6px">改名会同步该科室下所有患者、速记与套路；删除后这些记录归入「未分科」（患者变为不限定科室，所有科室可见）。</div></div>`,
+      <div class="tip" style="margin-top:6px">改名会同步该科室下所有患者、速记、套路、共性待办模板与常用医嘱；删除后这些记录归入「未分科」（患者变为不限定科室，所有科室可见）。</div></div>`,
     onOk: async el=>{
       const sel = el.querySelector('#dp-sel').value;
       const v = (sel==='__new' ? el.querySelector('#dp-new').value.trim() : sel);
@@ -1211,7 +1644,7 @@ function deptSheet(){
             sheet({ title:'✎ 科室改名 · '+d, okText:'保存',
               body:`<div class="form">
                 <label>新科室名</label><input id="dn-new" value="${esc(d)}">
-                <div class="tip">该科室下的患者、速记、套路会全部同步为新名字。</div></div>`,
+                <div class="tip">该科室下的患者、速记、套路、共性待办模板、常用医嘱会全部同步为新名字。</div></div>`,
               onOk: async el2=>{
                 const v = el2.querySelector('#dn-new').value.trim();
                 if(!v || v===d){ toast('名字未变化'); return false; }
@@ -1220,7 +1653,7 @@ function deptSheet(){
               }});
           } else {
             const cnt = deptRecordCount(d);
-            if(!await confirmBox(`删除科室「${d}」？\n该科室下：患者 ${cnt.p}、速记 ${cnt.n}、套路 ${cnt.y}。\n删除后这些记录归入「未分科」（患者不限定科室）。`)) return;
+            if(!await confirmBox(`删除科室「${d}」？\n该科室下：患者 ${cnt.p}、速记 ${cnt.n}、套路 ${cnt.y}、共性待办模板 ${cnt.t}、常用医嘱 ${cnt.o} 条。\n删除后这些记录归入「未分科」（患者不限定科室）。`)) return;
             await deleteDept(d);
             toast('已删除科室 '+d); deptSheet();
           }
@@ -1235,6 +1668,12 @@ async function renameDept(oldD, newD){
   for(const y of state.plays) if(y.dept===oldD){ y.dept=newD; await txPut('plays',y); }
   if(state.meta.curDept===oldD) state.meta.curDept=newD;
   if(state.lastDept===oldD) state.lastDept=newD;
+  { const B = state.meta.commonTodosByDept;   // 这个科室的共性待办模板跟着改名
+    if(B && B[oldD]){ B[newD] = (B[newD]||[]).concat(B[oldD]); delete B[oldD]; }
+    if(state.tplDept===oldD) state.tplDept = newD; }
+  { const B = state.meta.orderLibByDept;   // 常用医嘱库同理
+    if(B && B[oldD]){ B[newD] = (B[newD]||[]).concat(B[oldD]); delete B[oldD]; }
+    if(state.libDept===oldD) state.libDept = newD; }
   await metaPut(state.meta); renderAll();
 }
 /* 科室删除：记录归「未分科」（患者 dept 置空=不限科室） */
@@ -1244,22 +1683,28 @@ async function deleteDept(d){
   for(const y of state.plays) if(y.dept===d){ y.dept=''; await txPut('plays',y); }
   if(state.meta.curDept===d) state.meta.curDept='';
   if(state.lastDept===d) state.lastDept='';
+  { const B = state.meta.commonTodosByDept;   // 这个科室的共性待办模板归到"未分科"
+    if(B && B[d]){ B[''] = (B['']||[]).concat(B[d]); delete B[d]; }
+    if(state.tplDept===d) state.tplDept = ''; }
+  { const B = state.meta.orderLibByDept;   // 常用医嘱库归到"未分科"
+    if(B && B[d]){ B[''] = (B['']||[]).concat(B[d]); delete B[d]; }
+    if(state.libDept===d) state.libDept = ''; }
   await metaPut(state.meta); renderAll();
 }
 function deptRecordCount(d){
   return { p: state.patients.filter(x=>x.dept===d).length,
            n: state.notes.filter(x=>x.dept===d).length,
-           y: state.plays.filter(x=>x.dept===d).length };
+           y: state.plays.filter(x=>x.dept===d).length, t: tplHas(d).length, o: libHas(d).length };
 }
 
 /* ================= 备份 ================= */
 function buildBackup(){
   const m = state.meta;
-  return { app:'ward-system', ver:4, exportedAt:new Date().toISOString(),
+  return { app:'ward-system', ver:5, exportedAt:new Date().toISOString(),
     patients:state.patients, todos:state.todos, exams:state.exams, notes:state.notes, plays:state.plays,
     /* AI 配置随备份走（key 出于安全不进备份，恢复后粘一次即可） */
     aiCfg: { prov:m.aiProv||null, base:m.aiBase||null, chat:m.aiModelChat||null, vision:m.aiModelVision||null, asr:m.aiModelAsr||null, asrUrl:m.aiAsrUrl||null },
-    cfg: { curDept: curDept()||null } };
+    cfg: { curDept: curDept()||null, commonTodosByDept: state.meta.commonTodosByDept||{}, orderLibByDept: state.meta.orderLibByDept||{} } };
 }
 async function exportBackup(){
   try{
@@ -1290,11 +1735,15 @@ async function writeAll(data){
   for(const n of data.notes||[]) await txPut('notes',n);
   for(const y of data.plays||[]) await txPut('plays',y);
   await loadAll();
+  // 留存 / 备份里带着共性待办模板的，一并换回；老备份没有这一项，就保留现在的模板
+  const tpl = tplFrom(data);
+  if(tpl){ state.meta.commonTodosByDept = JSON.parse(JSON.stringify(tpl)); state.meta.tplDeptMigrated = true; await metaPut(state.meta); }
+  if(libFrom(data)){ state.meta.orderLibByDept = JSON.parse(JSON.stringify(libFrom(data))); await metaPut(state.meta); }   // 常用医嘱库同理；老备份没有这一项就保留现在的
 }
 /* 动数据之前先留底：把现在的全部内容存进 meta.preImport（只留最近一次，不会被接下来的导入动作覆盖） */
 async function snapshotBeforeChange(){
   const m = state.meta;
-  m.preImport = JSON.stringify({patients:state.patients, todos:state.todos, exams:state.exams, notes:state.notes, plays:state.plays});
+  m.preImport = JSON.stringify({patients:state.patients, todos:state.todos, exams:state.exams, notes:state.notes, plays:state.plays, commonTodosByDept:state.meta.commonTodosByDept||{}, orderLibByDept:state.meta.orderLibByDept||{}, curDept:curDept()||''});
   m.preImportAt = Date.now();
   await metaPut(m);
 }
@@ -1338,14 +1787,14 @@ async function doImport(data, mode){
       if(!curDept() && data.cfg && data.cfg.curDept) state.meta.curDept = data.cfg.curDept;
       await markChange(); renderAll();
       sheet({ title:'合并完成', okText:'知道了', body:`<div class="form">
-        <div class="tip">新添：患者 ${r.added.patients}、待办 ${r.added.todos}、检查 ${r.added.exams}、速记 ${r.added.notes}、套路 ${r.added.plays}；两边一样 ${r.same} 条；两边不一样 ${r.diff} 条（保留了本机的）。</div></div>`});
+        <div class="tip">新添：患者 ${r.added.patients}、待办 ${r.added.todos}、检查 ${r.added.exams}、速记 ${r.added.notes}、套路 ${r.added.plays}${r.added.commonTodos?'、共性待办模板 '+r.added.commonTodos+' 条':''}${r.added.orderLib?'、常用医嘱 '+r.added.orderLib+' 条':''}；两边一样 ${r.same} 条；两边不一样 ${r.diff} 条（保留了本机的）。</div></div>`});
     }
   }catch(err){ toast('导入失败：'+err.message); }
 }
 /* 合并：按记录编号取并集。患者另按"床号＋姓名"认同一个人（两台设备各自批量建床时编号不同）；
    同一条记录两边内容不一样时保留本机的；待办、检查的患者编号按对应关系改接 */
 async function applyMerge(data){
-  const res = { added:{patients:0,todos:0,exams:0,notes:0,plays:0}, same:0, diff:0, idmap:{} };
+  const res = { added:{patients:0,todos:0,exams:0,notes:0,plays:0,commonTodos:0,orderLib:0}, same:0, diff:0, idmap:{} };
   const canon = (function(){ const s = x => (x===null || typeof x!=='object') ? JSON.stringify(x)
     : (Array.isArray(x) ? '['+x.map(s).join(',')+']' : '{'+Object.keys(x).sort().map(k=>JSON.stringify(k)+':'+s(x[k])).join(',')+'}'); return s; })();
   const pick = (inc, loc) => { if(canon(inc)===canon(loc)) res.same++; else res.diff++; };
@@ -1368,6 +1817,28 @@ async function applyMerge(data){
       if(loc) pick(it, loc);
       else { await txPut(store, it); local.push(it); res.added[store]++; }
     }
+  }
+  // 共性待办模板：备份里有、本机没有的条目补进来（同文字的保留本机的，连同它的时间设置）
+  const tplIn = tplFrom(data);
+  if(tplIn){
+    let n = 0;
+    for(const [d, arr] of Object.entries(tplIn)){
+      const loc = tplOf(d), have = new Set(loc.map(ctText));
+      for(const it of (Array.isArray(arr) ? arr : [])){ if(have.has(ctText(it))) continue; have.add(ctText(it)); loc.push(it); n++; }
+    }
+    res.added.commonTodos = n;
+    if(n) await metaPut(state.meta);
+  }
+  // 常用医嘱库：备份里有、本机没有的条目补进来（类型和内容都一样的才算重复）
+  const libIn = libFrom(data);
+  if(libIn){
+    let n = 0;
+    for(const [d, arr] of Object.entries(libIn)){
+      const loc = libOf(d), have = new Set(loc.map(libKey));
+      for(const it of (Array.isArray(arr) ? arr : [])){ if(!it || !String(it.text||'').trim() || have.has(libKey(it))) continue; have.add(libKey(it)); loc.push(Object.assign({}, it)); n++; }
+    }
+    res.added.orderLib = n;
+    if(n) await metaPut(state.meta);
   }
   return res;
 }
@@ -1437,11 +1908,8 @@ async function odBackup(){
     toast('备份失败：'+(err&&err.message||err));
   }
 }
-function sortedPts(){
-  return state.patients.slice().sort((a,b)=>
-    ((parseFloat(a.bed)>=0?parseFloat(a.bed):1e9)-(parseFloat(b.bed)>=0?parseFloat(b.bed):1e9)) ||
-    String(a.bed||'').localeCompare(String(b.bed||''),'zh') || String(a.name||'').localeCompare(String(b.name||''),'zh'));
-}
+/* 导出 Excel / Word 时的患者顺序：和病区页同一套床号排法 */
+function sortedPts(){ return state.patients.slice().sort(sortPt); }
 const ptLabel = p => (p.bed? p.bed+'床':'') + (p.name? '·'+p.name : '');
 async function shareFile(blob, name, okMsg){
   const file = new File([blob], name, {type: blob.type});
@@ -1457,7 +1925,7 @@ function exportSheet(){
   if(!state.patients.length) return toast('还没有可导出的数据');
   sheet({ title:'📊 导出数据（查看 / 打印用）', hideOk:true,
     body:`<div class="form">
-      <button class="btn block" id="dx-xls">📊 Excel 表格（患者 / 待办 / 检验检查 / 速记 四个工作表）</button>
+      <button class="btn block" id="dx-xls">📊 Excel 表格（患者 / 待办 / 检验检查 / 医嘱 / 速记 五个工作表）</button>
       <button class="btn block ghost" id="dx-doc" style="margin-top:8px">📄 Word 文档（按患者病历式汇总，可直接打印）</button>
       <div class="tip" style="margin-top:10px">导出后和备份一样：分享面板选「存储到文件」→ iCloud Drive，也可直接发微信 / 邮件传到电脑打开。Word 打开 .doc 若提示格式不一致，点「是」即可。⚠️ 文件含患者姓名等真实信息，注意保管、不要外发。</div>
       <div id="dx-err" style="color:var(--c-danger);font-size:13px;margin-top:8px;white-space:pre-wrap"></div></div>`,
@@ -1483,24 +1951,28 @@ function buildExcelXml(){
   const ts = t => t? new Date(t).toLocaleString('zh-CN',{hour12:false}) : '';
   const HX = ['主诉','现病史','既往史','查体要点'];
   const shPts = xlsTable(
-    ['床号','姓名','性别','年龄','病历号','病案号','状态','入科日期','住院天数','手术日期','术后天数','诊断','手术/计划','VTE风险','出血风险','备注','出院/转科时间',...HX,'病程记录','建档时间'],
+    ['床号','姓名','性别','年龄','病历号','病案号','状态','入科日期','住院天数','手术日期','术后天数','诊断','既往疾病','手术/计划','VTE风险','出血风险','备注','出院/转科时间',...HX,'病程记录','建档时间'],
     sortedPts().map(p=>{
       const h = p.history||{};
       return [String(p.bed||''), String(p.name||''), String(p.sex||''), String(p.age||''), String(p.mrn||''), String(p.caseNo||''),
         String(p.status||''), String(p.admission||''), stayTxt(p), String(p.opDate||''), postTxt(p),
-        String(p.diagnosis||''), String(p.surgery||''), String(p.vte||''), String(p.bleed||''), String(p.note||''),
+        String(p.diagnosis||''), pastDx(p), String(p.surgery||''), String(p.vte||''), String(p.bleed||''), String(p.note||''),
         p.dischargedAt? ts(p.dischargedAt):'', String(h.chief||''), String(h.present||''), String(h.past||''), String(h.exam||''),
         (p.progress||[]).map(g=>'['+(g.date||'')+'] '+(g.text||'')).join('\n'), ts(p.createdAt)];
     }));
   const nameOf = id => { const p = state.patients.find(x=>x.id===id); return p? ptLabel(p):'(已删患者)'; };
   const shTodos = xlsTable(
     ['患者','待办','截止','状态','完成时间','创建时间'],
-    state.todos.slice().sort((a,b)=> (a.done?1:0)-(b.done?1:0) || (a.due||'9999').localeCompare(b.due||'9999') || (a.createdAt||0)-(b.createdAt||0))
-      .map(t=>[nameOf(t.patientId), String(t.text||''), String(t.due||''), t.done?'已完成':'未办', t.doneAt? ts(t.doneAt):'', ts(t.createdAt)]));
+    state.todos.slice().sort((a,b)=> (a.done?1:0)-(b.done?1:0) || (todoDue(a).d||'9999').localeCompare(todoDue(b).d||'9999') || (a.createdAt||0)-(b.createdAt||0))
+      .map(t=>[nameOf(t.patientId), String(t.text||''), dueIso(t), t.done?'已完成':'未办', t.doneAt? ts(t.doneAt):'', ts(t.createdAt)]));
   const shExams = xlsTable(
     ['患者','日期','项目','关键结果与判读','重要'],
     state.exams.slice().sort((a,b)=> String(b.date||'').localeCompare(String(a.date||'')))
       .map(x=>[nameOf(x.patientId), String(x.date||''), String(x.title||''), String(x.findings||''), x.important?'★重要':'']));
+  const shOrders = xlsTable(
+    ['患者','类型','医嘱','状态','已开时间','记录时间'],
+    sortedPts().reduce((a,p)=>a.concat((p.orders||[]).slice().sort((x,y)=>(x.createdAt||0)-(y.createdAt||0))
+      .map(o=>[ptLabel(p), orderTypeLabel(o.type), String(o.text||''), o.doneAt?'已开':'待开', o.doneAt? ts(o.doneAt):'', ts(o.createdAt)])), []));
   const shNotes = xlsTable(
     ['类型','科室','含图','内容','时间'],
     state.notes.slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0))
@@ -1511,6 +1983,7 @@ function buildExcelXml(){
     +'<Worksheet ss:Name="患者">'+shPts+'</Worksheet>'
     +'<Worksheet ss:Name="待办">'+shTodos+'</Worksheet>'
     +'<Worksheet ss:Name="检验检查">'+shExams+'</Worksheet>'
+    +'<Worksheet ss:Name="医嘱">'+shOrders+'</Worksheet>'
     +'<Worksheet ss:Name="速记">'+shNotes+'</Worksheet>'
     +'</Workbook>';
 }
@@ -1568,10 +2041,11 @@ function buildWordHtml(){
     const open = todos.filter(t=>!t.done), done = todos.filter(t=>t.done);
     const exams = state.exams.filter(x=>x.patientId===p.id).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
     const hxRow = (k,v)=> v? `<tr><th style="width:6em">${k}</th><td>${wesc(v).replace(/\n/g,'<br>')}</td></tr>`:'';
-    return `<h2>${wesc(p.bed?p.bed+'床':'')}${wesc(p.name?' · '+p.name:'')}　<span class="sub">${wesc(p.status||'')}${p.dischargedAt?('（'+fd(fts(p.dischargedAt).slice(0,10).replace(/\//g,'-'))+'）'):''}</span></h2>
+    return `<h2>${wesc(p.bed?p.bed+'床':'')}${wesc(p.name?' · '+p.name:'')}　<span class="sub">${wesc(p.status||'')}${p.dischargedAt?('（'+fd(isoToDate(p.dischargedAt))+' '+hhmm(p.dischargedAt)+'）'):''}</span></h2>
     <table><tr><th style="width:6em">入科日期</th><td>${fd(p.admission)}${stayTxt(p)?('（'+stayTxt(p)+'）'):''}</td><th style="width:6em">诊断</th><td>${wesc(p.diagnosis||'')}</td></tr>
     ${(()=>{ const k=[]; if(p.sex||p.age) k.push(wesc([p.sex,p.age].filter(Boolean).join(' · '))); if(p.mrn) k.push('病历号 '+wesc(p.mrn)); if(p.caseNo) k.push('病案号 '+wesc(p.caseNo));
       if(p.vte||p.bleed) k.push(wesc([p.vte?('VTE '+p.vte):'',p.bleed?('出血 '+p.bleed):''].filter(Boolean).join('，'))); return k.length?`<tr><th>基本信息</th><td colspan="3">${k.join('　')}</td></tr>`:''; })()}
+    ${pastDx(p)?`<tr><th>既往疾病</th><td colspan="3">${wesc(pastDx(p))}</td></tr>`:''}
     ${p.opDate?`<tr><th>手术日期</th><td colspan="3">${fd(p.opDate)}${postTxt(p)?('（'+postTxt(p)+'）'):''}</td></tr>`:''}
     ${p.surgery?`<tr><th>手术/计划</th><td colspan="3">${wesc(p.surgery)}</td></tr>`:''}
     ${p.note?`<tr><th>备注</th><td colspan="3">${wesc(p.note).replace(/\n/g,'<br>')}</td></tr>`:''}</table>
@@ -1579,7 +2053,9 @@ function buildWordHtml(){
     ${(p.progress||[]).length?`<h3>病程记录</h3><table><tr><th style="width:7em">日期</th><th>内容</th></tr>${p.progress.slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))).map(g=>`<tr><td>${fd(g.date)}</td><td>${wesc(g.text||'').replace(/\n/g,'<br>')}</td></tr>`).join('')}</table>`:''}
     ${exams.length?`<h3>检验检查（新→旧）</h3><table><tr><th style="width:7em">日期</th><th style="width:9em">项目</th><th>关键结果与判读</th></tr>
       ${exams.map(x=>`<tr><td>${(()=>{const tl=[];if(x.source==='外院')tl.push('外院');if(x.orderDate)tl.push('医嘱 '+fd(x.orderDate));tl.push(fd(x.date));if(x.reportDate)tl.push('报告 '+fd(x.reportDate));return tl.join('<br>')})()}</td><td>${wesc(x.title)}${x.important?' <span class="imp">★</span>':''}</td><td>${wesc(x.findings).replace(/\n/g,'<br>')}</td></tr>`).join('')}</table>`:''}
-    ${todos.length?`<h3>待办</h3>${open.length?`<p>${open.length} 条未办：</p><ul>${open.map(t=>`<li>${wesc(t.text)}${t.due?` <span class="imp">（${fd(t.due)}前）</span>`:''}</li>`).join('')}</ul>`:''}
+    ${(p.orders||[]).length?`<h3>医嘱</h3><table><tr><th style="width:4em">状态</th><th style="width:6em">类型</th><th>医嘱</th><th style="width:9em">已开时间</th></tr>
+      ${p.orders.slice().sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)).map(o=>`<tr><td>${o.doneAt?'已开':'待开'}</td><td>${wesc(orderTypeLabel(o.type))}</td><td>${wesc(o.text||'')}</td><td>${o.doneAt?fts(o.doneAt):''}</td></tr>`).join('')}</table>`:''}
+    ${todos.length?`<h3>待办</h3>${open.length?`<p>${open.length} 条未办：</p><ul>${open.map(t=>`<li>${wesc(t.text)}${(()=>{const x=todoDue(t); return x.d?` <span class="imp">（${fd(x.d)}${x.tm?' '+x.tm:''}前）</span>`:(x.label?` <span class="sub">（${x.label}）</span>`:'');})()}</li>`).join('')}</ul>`:''}
       ${done.length?`<p class="sub">已完成 ${done.length} 条。</p>`:''}`:''}`;
   }).join('<br clear="all" style="page-break-before:always">');
   const notes = state.notes.slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
@@ -1594,21 +2070,48 @@ function exportWord(){
   shareFile(new Blob([html], {type:'application/msword'}), '海马数据-'+dataStamp()+'.doc', 'Word 已生成');
 }
 
+/* 出院 / 转科归档：选去向、填转往科室、记下时间（默认现在，可改）。已归档的患者再进来＝修改这些信息 */
+function dischargeSheet(p){
+  const done = p.status!=='在院', now = Date.now();
+  sheet({ title:(done?'修改出院 / 转科信息：':'出院 / 转科归档：')+ptName(p), okText: done?'保存':'归档',
+    body:`<div class="form">
+      <label>去向</label><select id="dc-kind"><option value="已出院" ${p.status==='转科'?'':'selected'}>出院</option><option value="转科" ${p.status==='转科'?'selected':''}>转科</option></select>
+      <div id="dc-trans-row" style="display:${p.status==='转科'?'block':'none'}">
+        <label>转往科室</label><input id="dc-trans" list="dc-trans-list" value="${esc(p.transDept||'')}" placeholder="如 呼吸内科 / ICU">
+        <datalist id="dc-trans-list">${transDeptList().map(x=>`<option>${esc(x)}</option>`).join('')}</datalist></div>
+      <label>出院 / 转科时间</label><input type="datetime-local" id="dc-when" value="${dtLocal(p.dischargedAt||now)}">
+      <div class="tip">${done?'':'归档后从病区列表移入「已出院 / 转科」，可随时恢复为在院。'}时间默认现在，病人实际离开是几点就填几点。</div></div>`,
+    onOk: async el=>{
+      const kind = el.querySelector('#dc-kind').value, raw = el.querySelector('#dc-when').value;
+      const when = raw ? new Date(raw).getTime() : NaN;
+      if(raw && isNaN(when)){ toast('时间没填对，重新选一下'); return false; }
+      p.status = kind; p.dischargedAt = isNaN(when) ? (p.dischargedAt||now) : when;
+      p.transDept = kind==='转科' ? (el.querySelector('#dc-trans').value.trim()||null) : null;
+      await txPut('patients',p); await markChange(); renderAll();
+      if(state.cur===p.id) openPatient(p.id);
+      toast((done?'已保存':'已归档')+' · '+dtShort(p.dischargedAt));
+      return true;
+    },
+    onMount: el=>{
+      const k = el.querySelector('#dc-kind'), row = el.querySelector('#dc-trans-row');
+      k.onchange = ()=>{ row.style.display = k.value==='转科' ? 'block' : 'none'; };
+    }});
+}
+
 /* ================= 患者详情 ================= */
 function openPatient(id){
   const p = ptById(id); if(!p) return;
   state.cur = id;
   $('#p-title').textContent = ptName(p);
   const demo = [p.sex, p.age, p.mrn?('病历号 '+p.mrn):'', p.caseNo?('病案号 '+p.caseNo):''].filter(Boolean).join(' · ');
-  const risk = [p.vte?('VTE '+p.vte):'', p.bleed?('出血 '+p.bleed):''].filter(Boolean).join(' ｜ ');
   $('#p-meta').innerHTML =
     `${p.diagnosis?`<div>诊断：${esc(p.diagnosis)}</div>`:''}` +
+    `${pastDx(p)?`<div>既往疾病：${esc(pastDx(p))}</div>`:''}` +
     `${p.surgery?`<div>手术：${esc(p.surgery)}</div>`:''}` +
     `${demo?`<div>${esc(demo)}</div>`:''}` +
     `${p.admission?`<div>入科：${md(p.admission)}${stayTxt(p)?'（'+stayTxt(p)+'）':''}</div>`:''}` +
     `${p.opDate?`<div>手术日期：${md(p.opDate)}${postTxt(p)?'（'+postTxt(p)+'）':''}</div>`:''}` +
-    `${risk?`<div>${esc(risk)}</div>`:''}` +
-    `${p.status==='转科'&&p.transDept?`<div style="color:var(--c-danger)">转往：${esc(p.transDept)}</div>`:''}`;
+    `${p.status!=='在院'?`<div style="color:var(--c-danger)">${p.status==='转科'?'转科':'出院'}时间：${p.dischargedAt?dtFull(p.dischargedAt):'未记录'}${p.status==='转科'&&p.transDept?'　转往：'+esc(p.transDept):''}</div>`:''}`;
   state.pTab='ov';
   $('#p-seg').querySelectorAll('button').forEach(b=>b.classList.toggle('on', b.dataset.pt==='ov'));
   renderPBody();
@@ -1624,26 +2127,30 @@ function renderPBody(){
       <div class="card" style="white-space:pre-wrap;word-break:break-word">${p.note?esc(p.note):'<span style="color:var(--c-sub)">（空）过敏史、家属情况、注意事项……</span>'}</div>
       <div class="sect"><span>本床待办（${list.length}）</span></div>
       <div class="card" style="padding:2px 12px">${list.length?list.map(t=>todoRow(t,false)).join(''):'<div class="empty" style="padding:18px">没有未办事项</div>'}</div>
+      ${openOrders(p.id).length?`<div class="card ord-link" id="pv-ord">📝 待开医嘱 <b>${openOrders(p.id).length}</b> 条<span style="float:right;color:var(--c-main)">去开 ›</span></div>`:''}
       <div class="quick" style="margin-top:10px">
         <input id="pv-txt" placeholder="给 ${esc(ptName(p))} 加待办，回车即存">
         <button class="btn" id="pv-add">添加</button></div>
       <button class="btn block" id="pv-ai" style="margin-top:8px">🤖 AI 助理</button>
       <div class="sect"><span>管理</span></div>
       <div class="card" style="padding:6px">
+        ${p.status!=='在院'?`<div style="display:flex;align-items:center;gap:8px;padding:4px 6px 6px;font-size:13px">
+          <span style="flex:1;min-width:0;color:var(--c-sub)">${p.status==='转科'?'转科':'出院'}时间：<b style="color:var(--c-danger)">${p.dischargedAt?dtFull(p.dischargedAt):'未记录'}</b>${p.transDept?'<br>转往：'+esc(p.transDept):''}</span>
+          <button class="btn sm ghost" id="pv-out-edit">修改</button></div>`:''}
         <button class="btn danger block" id="pv-out" style="background:#fbeeeb;color:var(--c-danger);margin:6px 0">${p.status==='在院'?'出院 / 转科归档':'恢复为在院'}</button>
       </div>`;
     bindTodoOps(el);
     $('#pv-note').onclick = patientSheet.bind(null, p.id, true);
+    const po = $('#pv-ord'); if(po) po.onclick = ()=>{ state.pTab='ord'; $('#p-seg').querySelectorAll('button').forEach(x=>x.classList.toggle('on', x.dataset.pt==='ord')); renderPBody(); };
     const doAdd = async ()=>{ const v=$('#pv-txt').value.trim(); if(!v) return;
       await addTodo(p.id, v); $('#pv-txt').value=''; renderPBody(); renderAll(); toast('已加给 '+ptName(p)); };
     $('#pv-add').onclick = doAdd;
     $('#pv-txt').onkeydown = e=>{ if(e.key==='Enter') doAdd(); };
     $('#pv-ai').onclick = ()=> aiHubSheet(p);
+    const oe = $('#pv-out-edit'); if(oe) oe.onclick = ()=> dischargeSheet(p);
     $('#pv-out').onclick = async ()=>{
-      if(p.status==='在院'){
-        if(!await confirmBox(`${ptName(p)} 出院 / 转科归档？\n归档后从病区列表移入「已出院」，可恢复。`)) return;
-        p.status = '已出院'; p.dischargedAt = Date.now();
-      } else { p.status='在院'; p.dischargedAt=null; p.transDept=null; }
+      if(p.status==='在院') return dischargeSheet(p);
+      p.status='在院'; p.dischargedAt=null; p.transDept=null;
       await txPut('patients',p); await markChange(); renderAll(); openPatient(p.id);
     };
   }
@@ -1680,6 +2187,21 @@ function renderPBody(){
           await txPut('patients',p); await markChange(); renderPBody(); toast('病史已保存（'+ptName(p)+'）'); return true;
         }});
     };
+  }
+  else if(state.pTab==='ord'){
+    const open = openOrders(p.id), done = doneOrders(p.id);
+    el.innerHTML = `
+      <div class="sect"><span>待开医嘱（${open.length}）</span><span>${open.length?'<span class="link" id="od-copy">复制</span>　':''}<span class="link" id="od-add">＋ 加医嘱</span></span></div>
+      <div class="card" style="padding:2px 12px">${open.length?open.map(o=>orderRow(o,false)).join(''):'<div class="empty" style="padding:18px"><div class="big">📝</div>没有待开的医嘱<br>查房时老师说的检查、用药、嘱托，点「＋ 加医嘱」记在这里，回到电脑前照着开</div>'}</div>
+      <button class="btn ghost block" id="od-add2" style="margin-top:8px">＋ 加医嘱（可以从常用里点）</button>
+      ${done.length?`<div class="sect"><span>已开（${done.length}）</span><span class="link" id="od-toggle">${state.showOrdDone?'收起':'展开'}</span></div>
+      ${state.showOrdDone?`<div class="card" style="padding:2px 12px">${done.map(o=>orderRow(o,true)).join('')}</div>`:''}`:''}
+      <div class="tip" style="margin-top:12px">圆圈点一下＝已经在 HIS 里开完（再点一下取消）。检查、检验类开了以后，结果回来点「→档」记进「检验检查」。待办页和交班页里也看得到全病区的待开医嘱。</div>`;
+    bindOrderOps(el);
+    $('#od-add').onclick = ()=> orderSheet(p);
+    $('#od-add2').onclick = ()=> orderSheet(p);
+    const oc = $('#od-copy'); if(oc) oc.onclick = ()=> copyText(open.map(orderLine).join('\n'), '已复制 '+open.length+' 条待开医嘱');
+    const tg = $('#od-toggle'); if(tg) tg.onclick = ()=>{ state.showOrdDone=!state.showOrdDone; renderPBody(); };
   }
   else {
     const list = examsOf(p.id);
@@ -1722,7 +2244,7 @@ function examSheet(pid, exist, opts){
   opts = opts||{};
   const p = ptById(pid);
   const src0 = exist ? (exist.source||'本院') : '本院';
-  sheet({ title: (opts.fromTodo?'转档案 · 记录检验检查':(exist?'修改检验检查':'记录检验检查')) + ' · ' + ptName(p), okText:'保存',
+  sheet({ title: ((opts.fromTodo||opts.fromOrder)?'转档案 · 记录检验检查':(exist?'修改检验检查':'记录检验检查')) + ' · ' + ptName(p), okText:'保存',
     body:`<div class="form">
       <div class="quick">
         <label style="flex:0 0 auto;margin:0;color:var(--c-sub)">来源</label>
@@ -1754,8 +2276,57 @@ function examSheet(pid, exist, opts){
         const t = state.todos.find(x=>x.id===opts.fromTodo);
         if(t && !t.done){ t.done = true; t.doneAt = Date.now(); await txPut('todos', t); }
       }
+      if(opts.fromOrder){
+        const o = (p.orders||[]).find(x=>x.id===opts.fromOrder);
+        if(o && !o.doneAt){ o.doneAt = Date.now(); await txPut('patients', p); }
+      }
       await markChange(); renderPBody(); renderWard(); renderAll();
-      toast((opts.fromTodo?'已建档，待办已勾掉':'已记录')+'（'+ptName(p)+'）'); return true;
+      toast((opts.fromTodo?'已建档，待办已勾掉':(opts.fromOrder?'已建档，这条医嘱已标为已开':'已记录'))+'（'+ptName(p)+'）'); return true;
+    }});
+}
+
+/* --- 加医嘱：选类型＋写内容，或者从本科室的常用医嘱里点一条。面板不自动关，可以连着加几条 --- */
+function orderSheet(p){
+  const dKey = p.dept || curDept() || '';   // 常用医嘱按患者所属科室取（没记科室的用当前科室）
+  const sug = t => libHas(dKey).filter(it=>it.type===t);
+  sheet({ title:'📝 加医嘱 · '+ptName(p), okText:'完成',
+    body:`<div class="form">
+      <div class="quick" style="margin-bottom:0">
+        <select id="ot-type" style="flex:0 0 92px;width:auto">${ORDER_TYPES.map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
+        <input id="ot-txt" placeholder="医嘱内容，如 糖盐＋胰岛素 400IU">
+        <button class="btn" id="ot-add">加</button></div>
+      <div class="chkline"><input type="checkbox" id="ot-save"><label for="ot-save" style="margin:0">同时存进「${esc(dKey||TPL_NONE)}」的常用医嘱</label></div>
+      <div class="tip">开进 HIS 以后，回到患者的「医嘱」页点圆圈标成已开。类型只是提醒你到哪个栏目里开：嘱托、检查、检验、长期医嘱、临时医嘱、护理、饮食、输血、出院带药。</div>
+      <div class="sect" style="margin-top:12px"><span>常用（点一条就加上）</span><span class="link" id="ot-lib">管理常用</span></div>
+      <div class="card" style="padding:2px 12px" id="ot-sug"></div>
+      <div id="ot-err" style="color:var(--c-danger);font-size:13px;margin-top:6px"></div></div>`,
+    onUnmount: ()=>{ renderAll(); refreshPBodyIfOpen(); },   // 加进去的当时就存下了，收起面板时刷新底下的页面
+    onMount: el=>{
+      el.querySelector('#sh-cancel').textContent='关闭';
+      const typeSel = el.querySelector('#ot-type'), txt = el.querySelector('#ot-txt');
+      const renderSug = ()=>{
+        const list = sug(typeSel.value);
+        el.querySelector('#ot-sug').innerHTML = list.length ? list.map(it=>`<div class="lib-row" data-t="${esc(it.type)}" data-x="${esc(it.text)}"><span class="otag ot${Math.max(0, ORDER_TYPES.findIndex(x=>x[0]===it.type))}">${esc(orderTypeLabel(it.type))}</span><span class="lt">${esc(it.text)}</span><span class="go">＋</span></div>`).join('')
+          : '<div class="empty" style="padding:14px">「'+esc(orderTypeLabel(typeSel.value))+'」这类还没有常用的。<br>在上面写一条、勾上“同时存进常用”，下次就出现在这里</div>';
+        el.querySelectorAll('.lib-row').forEach(r=> r.onclick = async ()=>{
+          await addOrder(p.id, r.dataset.t, r.dataset.x); toast('已加：'+r.dataset.x); renderSug();
+        });
+      };
+      typeSel.onchange = renderSug;
+      const add = async ()=>{
+        const v = txt.value.trim(); if(!v) return toast('先写医嘱内容');
+        await addOrder(p.id, typeSel.value, v);
+        if(el.querySelector('#ot-save').checked){
+          const arr = libOf(dKey), it = {type:typeSel.value, text:v};
+          if(!arr.some(x=>libKey(x)===libKey(it))) arr.push(it);
+          await metaPut(state.meta); renderMore();
+        }
+        txt.value=''; renderSug();
+      };
+      el.querySelector('#ot-add').onclick = add;
+      txt.onkeydown = e=>{ if(e.key==='Enter'){ e.preventDefault(); add(); } };
+      el.querySelector('#ot-lib').onclick = ()=>{ closeSheet(); orderLibSheet(dKey); };
+      renderSug();
     }});
 }
 
@@ -1911,6 +2482,7 @@ function patientSheet(existId, noteOnly){
       ${noteOnly?'':`
       <label>入科日期</label><input type="date" id="f-adm" value="${p&&p.admission?esc(p.admission):today()}">
       <label>诊断</label><input id="f-dx" value="${p?esc(p.diagnosis||''):''}" placeholder="如 肺结节 / 胃食管反流病">
+      <label>既往疾病（几个病用顿号隔开）</label><input id="f-past" value="${p?esc(p.past||''):''}" placeholder="如 高血压、2 型糖尿病">
       <div style="display:flex;gap:10px">
         <div style="flex:1"><label>手术 / 计划</label><input id="f-op" value="${p?esc(p.surgery||''):''}" placeholder="如 拟胸腔镜肺结节切除"></div>
         <div style="flex:0 0 150px"><label>手术日期</label><input type="date" id="f-opdate" value="${p&&p.opDate?esc(p.opDate):''}"></div>
@@ -1932,11 +2504,10 @@ function patientSheet(existId, noteOnly){
       <div id="f-trans-row" style="display:${p&&p.status==='转科'?'block':'none'}">
         <label>转往科室（记录去向，可随时恢复）</label>
         <input id="f-trans" list="f-trans-list" value="${p?esc(p.transDept||''):''}" placeholder="如 呼吸内科 / ICU">
-        <datalist id="f-trans-list">
-          <option>神经内科</option><option>ICU</option><option>神经外科</option><option>普外科</option>
-          <option>骨科</option><option>心内科</option><option>呼吸内科</option><option>消化内科</option><option>康复科</option>
-        </datalist>
-      </div>`}
+        <datalist id="f-trans-list">${transDeptList().map(x=>`<option>${esc(x)}</option>`).join('')}</datalist>
+      </div>
+      <div id="f-out-row" style="display:${p&&p.status!=='在院'?'block':'none'}">
+        <label>出院 / 转科时间</label><input type="datetime-local" id="f-out" value="${dtLocal(p&&p.dischargedAt||Date.now())}"></div>`}
       <label>备注（过敏、家属、注意事项…）</label><textarea id="f-note">${p?esc(p.note||''):''}</textarea></div>`,
     onOk: async el=>{
       const name = el.querySelector('#f-name').value.trim();
@@ -1950,16 +2521,18 @@ function patientSheet(existId, noteOnly){
         p.bed=bed; p.name=name; p.note=el.querySelector('#f-note').value.trim();
         if(!noteOnly){
           p.admission=el.querySelector('#f-adm').value; p.diagnosis=el.querySelector('#f-dx').value.trim();
+          p.past=el.querySelector('#f-past').value.trim();
           p.surgery=el.querySelector('#f-op').value.trim(); p.status=el.querySelector('#f-st').value; Object.assign(p, ext);
           p.transDept = p.status==='转科' ? (el.querySelector('#f-trans').value.trim()||null) : null;
-          if(p.status!=='在院' && !p.dischargedAt) p.dischargedAt=Date.now();
           if(p.status==='在院'){ p.dischargedAt=null; }
+          else { const v = el.querySelector('#f-out').value, w = v ? new Date(v).getTime() : NaN;
+            p.dischargedAt = isNaN(w) ? (p.dischargedAt||Date.now()) : w; }
         }
         await txPut('patients',p); await markChange();
         if(state.cur===p.id) openPatient(p.id);
       } else {
         const np = { id:uid(), bed, name, note:el.querySelector('#f-note').value.trim(),
-          admission:el.querySelector('#f-adm').value, diagnosis:el.querySelector('#f-dx').value.trim(),
+          admission:el.querySelector('#f-adm').value, diagnosis:el.querySelector('#f-dx').value.trim(), past:el.querySelector('#f-past').value.trim(),
           surgery:el.querySelector('#f-op').value.trim(), status:'在院', dischargedAt:null, history:null,
           dept:curDept()||null, createdAt:Date.now(), ...ext };
         await txPut('patients',np); state.patients.push(np); await markChange();
@@ -1973,8 +2546,40 @@ function patientSheet(existId, noteOnly){
     onMount: el=>{
       const st = el.querySelector('#f-st');
       if(!st) return;
-      const row = el.querySelector('#f-trans-row');
-      st.onchange = ()=>{ if(row) row.style.display = st.value==='转科' ? 'block' : 'none'; };
+      const row = el.querySelector('#f-trans-row'), orow = el.querySelector('#f-out-row');
+      st.onchange = ()=>{ if(row) row.style.display = st.value==='转科' ? 'block' : 'none';
+        if(orow) orow.style.display = st.value==='在院' ? 'none' : 'block'; };
+    }});
+}
+
+/* 手术日选择：点病区卡片右上角的“住院第 X 天 / 手术日 / 术后第 X 天”弹出来。
+   胸科这个组一般周二、周四开刀，别的日子也会，所以给今天、昨天、最近两个周二和周四，再留一个任选日期 */
+function opDaySheet(p){
+  const t = new Date(today()+'T00:00:00');
+  const iso = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const yest = new Date(t); yest.setDate(t.getDate()-1);
+  const fut = [];
+  for(const w of [2,4]) for(const k of [0,1]){ const d = new Date(t); d.setDate(t.getDate() + ((w - t.getDay() + 7) % 7) + 7*k); fut.push(d); }   // 周二＝2、周四＝4
+  fut.sort((a,b)=>a-b);   // 按日期先后排
+  const yIso = iso(yest), seen = {}, chips = [];
+  for(const d of [t, yest, ...fut]){ const k = iso(d); if(seen[k]) continue; seen[k] = 1;
+    chips.push({ k, tag: k===today() ? '今天 · ' : (k===yIso ? '昨天 · ' : ''), wd: wdOf(k) }); }
+  const now = p.opDate ? ('手术日期 '+md(p.opDate)+' '+wdOf(p.opDate)+'，'+(postTxt(p) || '还没到')) : '没定手术日';
+  sheet({ title:'🗓️ 手术日 · '+ptName(p), hideOk:true,
+    body:`<div class="form">
+      <div class="tip">现在是：${esc(stayTxt(p)||'没填入院日期')}；${now}。<br>点一个日子设成手术日：那天卡片显示“手术日”，之后自动变成“术后第 N 天”；没到的那几天仍显示“住院第 N 天”，下面写着拟哪天手术。</div>
+      <div class="opgrid" style="margin-top:10px">${chips.map(c=>`<button class="btn ${c.k===p.opDate?'':'ghost'}" data-d="${c.k}">${c.tag}${c.wd} ${md(c.k)}</button>`).join('')}</div>
+      <div class="quick" style="margin-top:12px"><input type="date" id="od-date" value="${p.opDate&&isISO(p.opDate)?esc(p.opDate):today()}"><button class="btn ghost" id="od-set">设成这天</button></div>
+      ${p.opDate?`<button class="btn danger block" id="od-clear" style="margin-top:8px">不对，取消手术日期</button>`:''}</div>`,
+    onMount: el=>{
+      const save = async d=>{
+        p.opDate = d || null; await txPut('patients', p); await markChange();
+        closeSheet(); renderAll(); if(state.cur===p.id && $('#ppage').classList.contains('on')) openPatient(p.id);
+        toast(d ? ('手术日：'+md(d)+' '+wdOf(d)) : '已取消手术日期');
+      };
+      el.querySelectorAll('[data-d]').forEach(b=> b.onclick = ()=> save(b.dataset.d));
+      el.querySelector('#od-set').onclick = ()=>{ const v = el.querySelector('#od-date').value; if(!v) return toast('先选一个日期'); save(v); };
+      const cl = el.querySelector('#od-clear'); if(cl) cl.onclick = ()=> save('');
     }});
 }
 
@@ -2196,7 +2801,7 @@ const PRIVACY_NOTE = '⚠️ 隐私确认：你选择了「只处理脱敏内容
 const AI_PROMPTS = {
   hx: '你是病房医生助理。从用户给出的原始记录中提取病史信息，只输出一个 JSON 对象：{"chief":"主诉","present":"现病史","past":"既往史","exam":"查体要点"}。要求：只提取医学内容，忽略任何患者身份信息；原文没有的字段用空字符串；不要编造原文没有的内容；保持中文。',
   exam: '你是检验/检查报告单识别助手。用户可能一次提供一张或多张图片（不同类型的检验检查、影像报告、心电图，或同一份报告的多页）。把每份报告识别为一条记录，只输出一个 JSON 数组，每项形如 {"title":"报告项目名，如 血常规/头颅CT/心电图","date":"报告日期 YYYY-MM-DD，找不到则空字符串","findings":"结论与关键结果","important":true或false}。findings 必须结论先行：第一行写"结论：…"（诊断意见或最重要的异常），随后每行写一个关键异常值或具体描述；同一份报告的多页合并为一条，不同报告拆分为多条；important=是否存在危急值或明显异常需重点关注。识别不了的字段留空，不要编造。',
-  todo: '你是病房医生助理。把口述内容拆解为待办事项数组，只输出 JSON 数组，每项形如 {"text":"待办内容","due":"YYYY-MM-DD 或空字符串"}。口语转简洁书面待办；相对时间（明天/后天/周X）按今天 __TODAY__ 换算；涉及病历书写或修改的指示（补记手术记录、修改现病史、完善病历各部分等）也是待办，文本以【病历】开头并写明床号，如【病历】12床补写手术记录；不编造内容。',
+  todo: '你是病房医生助理。把口述内容拆解为待办事项数组，只输出 JSON 数组，每项形如 {"text":"待办内容","due":"YYYY-MM-DD 或空字符串","time":"HH:mm 或空字符串"}。口语转简洁书面待办；相对时间（明天/后天/周X）按今天 __TODAY__ 换算；原话里有具体钟点（如明早六点、下午两点半）的写进 time（24 小时制），没有钟点的 time 留空；涉及病历书写或修改的指示（补记手术记录、修改现病史、完善病历各部分等）也是待办，文本以【病历】开头并写明床号，如【病历】12床补写手术记录；需要到电脑上开的医嘱、检查、检验、停嘱（如拍床旁胸片、加胰岛素、停心电监护）也各算一条，文本写成【医嘱·类型】内容，类型从 嘱托、检查、检验、长期、临时、护理、饮食、输血、带药、其他 里选最接近的一个，拿不准写【医嘱·其他】，如【医嘱·检查】床旁胸片；不编造内容。',
   voice_hx: '你是病房医生助理。从这段录音转写（可能包含问病史、家属叙述、查房讨论）中提取病史信息，只输出一个 JSON 对象：{"chief":"主诉","present":"现病史","past":"既往史","exam":"查体要点"}。只提取医学内容，忽略任何患者身份信息与与病史无关的安排、闲聊；原文没有的字段用空字符串；不要编造；保持中文。',
   ptList: '你是病房医生助理。用户上传的是医院信息系统（HIS）「病人选择」列表的照片（可能是屏幕翻拍，存在摩尔纹、反光、倾斜）。把表格里的每一位病人提取为 JSON 数组，每项形如 {"bed":"床号","name":"姓名","sex":"性别","age":"年龄如78岁","admit":"入院日期 YYYY-MM-DD","mrn":"病历号","caseNo":"病案号","dx":"诊断","vte":"VTE风险等级如高危","bleed":"出血风险等级"}。要求：只输出 JSON 数组，不要任何其他文字；一行病人一条；多张照片可能是同一列表的连续部分，合并输出并按床号+姓名去重；缺失或看不清的字段用空字符串，绝不编造；表头行、筛选栏、按钮、分页栏等非数据内容全部忽略。',
   hx_photo: '你是病房医生助理。用户上传的是病历资料照片（可能是医嘱单、首次病程记录、病程记录、出院小结、门诊病历、护理记录；手机拍摄或屏幕翻拍，可能有摩尔纹、反光、倾斜、手写体）。从照片内容中提取病史信息，只输出一个 JSON 对象：{"chief":"主诉","present":"现病史","past":"既往史","exam":"查体要点"}。要求：只提取医学内容，忽略任何患者身份信息（姓名、住院号等一概不提取）；多张照片可能是同一份病历的连续页，合并提取；照片里没有的段落用空字符串，绝不编造原文没有的内容；手写字识别不确定时按最可能的医学用词提取，保持语句通顺；保持中文。',
@@ -2684,7 +3289,9 @@ function progressContext(p){
   if(p.admission) L.push('入院日期：'+p.admission+(stayTxt(p)?'（'+stayTxt(p)+'）':''));
   if(p.opDate) L.push('手术日期：'+p.opDate+(postTxt(p)?'（'+postTxt(p)+'）':''));
   if(p.diagnosis) L.push('诊断：'+p.diagnosis);
+  if(pastDx(p)) L.push('既往疾病：'+pastDx(p));
   if(p.surgery) L.push('手术/计划：'+p.surgery);
+  if(p.status!=='在院'&&p.dischargedAt) L.push((p.status==='转科'?'转科时间：':'出院时间：')+isoToDate(p.dischargedAt)+' '+hhmm(p.dischargedAt)+(p.status==='转科'&&p.transDept?'（转往'+p.transDept+'）':''));
   if(h.chief) L.push('主诉：'+h.chief);
   if(h.present) L.push('现病史摘要：'+h.present.slice(0,400));
   if(h.past) L.push('既往史：'+h.past.slice(0,200));
@@ -2819,6 +3426,10 @@ function examAISheet(p){
 }
 
 /* --- 语音记待办 --- */
+/* AI 拆出来的 due / time 先清洗成标准写法：钟点 HH:mm（不合规的丢弃），日期照旧；只有钟点没有日期的算今天 */
+const aiTime = v => { const m=/^(\d{1,2}):(\d{2})$/.exec(String(v||'').trim()); return m && +m[1]<24 && +m[2]<60 ? pad2(+m[1])+':'+m[2] : ''; };
+const aiDueTxt = t => { const tm = aiTime(t.time); let d = t.due && /^\d{4}-\d{2}-\d{2}$/.test(t.due) ? t.due : ''; if(tm && !d) d = today(); return d ? md(d)+(tm?' '+tm:'') : ''; };
+
 function voiceSheet(){
   if(needKey()) return;
   const pts = activePts();
@@ -2844,7 +3455,7 @@ function voiceSheet(){
       </div>
       <button class="btn ghost block" id="vc-note" style="display:none;margin-top:8px">🤖 生成病程记录</button>
       <div id="vc-list" style="margin-top:8px"></div>
-      <button class="btn block" id="vc-add" style="display:none;margin-top:8px">加入所选待办</button>
+      <button class="btn block" id="vc-add" style="display:none;margin-top:8px">加入所选（待办＋医嘱）</button>
       <div id="vc-err" style="color:var(--c-danger);font-size:13px;margin-top:8px;white-space:pre-wrap"></div></div>`,
     onUnmount: ()=>{
       if(timer) clearInterval(timer);
@@ -2937,7 +3548,8 @@ function voiceSheet(){
           const box = el.querySelector('#vc-list');
           box.innerHTML = parsed.map((t,i)=>`<label style="display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--c-line)">
             <input type="checkbox" checked data-i="${i}" style="margin-top:3px">
-            <span style="font-size:14px">${esc(t.text)}${t.due&&/^\d{4}-\d{2}-\d{2}$/.test(t.due)?` <span style="color:var(--c-danger);font-size:12px">${esc(md(t.due))}前</span>`:''}</span></label>`).join('');
+            <span style="font-size:14px">${(()=>{ const od = orderFromAi(t.text);
+              return od ? `<span class="otag ot${Math.max(0, ORDER_TYPES.findIndex(x=>x[0]===od.type))}">${esc(orderTypeLabel(od.type))}</span>${esc(od.text)}` : esc(t.text); })()}${aiDueTxt(t)?` <span style="color:var(--c-danger);font-size:12px">${esc(aiDueTxt(t))}前</span>`:''}</span></label>`).join('');
           el.querySelector('#vc-add').style.display='block';
           pb.textContent = '🤖 重新拆解'; pb.disabled = false;
         }catch(err){
@@ -2992,11 +3604,15 @@ function voiceSheet(){
         const items = parsed.filter((t,i)=>{
           const cb = el.querySelector('input[data-i="'+i+'"]'); return cb && cb.checked;
         });
-        if(!items.length) return toast('没勾选任何待办');
+        if(!items.length) return toast('没勾选任何条目');
+        let nOrd = 0;
         for(const t of items){
-          await addTodo(pid, String(t.text||'').trim(), t.due && /^\d{4}-\d{2}-\d{2}$/.test(t.due) ? t.due : '');
+          const od = orderFromAi(t.text);
+          if(od){ await addOrder(pid, od.type, od.text); nOrd++; continue; }   // 要开医嘱的进「医嘱」页，到电脑前照着开
+          { const tm = aiTime(t.time); let d = t.due && /^\d{4}-\d{2}-\d{2}$/.test(t.due) ? t.due : ''; if(tm && !d) d = today();
+            await addTodo(pid, String(t.text||'').trim(), d, tm); }
         }
-        renderAll(); closeSheet(); toast('已加入 '+items.length+' 条待办');
+        renderAll(); closeSheet(); toast('已加入 '+(items.length-nOrd)+' 条待办'+(nOrd?('、'+nOrd+' 条医嘱'):''));
       };
     }});
 }
@@ -3013,7 +3629,7 @@ function switchTab(t){
 }
 function renderAll(){
   renderWard(); renderTodos(); renderMore(); renderNotes();
-  const n = openTodoAll().length;
+  const n = openTodoAll().length + openOrderAll().length;
   const b1=$('#bdg-ward'), b2=$('#bdg-todos');
   if(b2){ b2.textContent=n; b2.style.display = n?'':'none'; }
   if(b1) b1.style.display='none';
@@ -3024,6 +3640,7 @@ function renderAll(){
   db = await openDB();
   await loadAll();
   await migrateAI();
+  if(migrateTpl()) metaPut(state.meta).catch(()=>{});   // 老的不分科室的共性待办模板，归到当前科室名下
   if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});   // 向浏览器申请"不要自动清理本机数据"
   remindBackup();
   $('#file-in').onchange = handleImportFile;   // 只绑处理器，不自动弹文件框（v1.11.1 修复）
