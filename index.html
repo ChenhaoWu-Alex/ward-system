@@ -22,6 +22,9 @@
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
+/* 主屏应用（添加到主屏幕）在 iPhone 上竖着打开时，页面会比屏幕矮一个状态栏的高度，底栏下面露出一条空白（iOS 的已知问题，v2.22.0 处理）。
+   把页面高度写成 100vh（整块屏幕的高度），系统就会把应用撑满；浏览器标签页里不能这么写（100vh 会比看得见的区域高），所以只在主屏应用里生效 */
+@media (display-mode: standalone), (display-mode: fullscreen){ html,body{height:100vh} }
 body{
   font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
   background:var(--c-bg); color:var(--c-text); font-size:16px; line-height:1.5;
@@ -317,6 +320,11 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 14px 20
 .msg.a .muted{color:var(--c-sub);font-size:12px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .chip{font-size:12px;padding:5px 10px;border-radius:14px;background:var(--c-main-soft);color:var(--c-main)}
+/* v2.22.0：诊断、手术 / 计划两栏的"目录"——本科室用过的写法，点一下填进上面的输入框 */
+.ph-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ph-chip{font-size:13px;line-height:1.35;padding:7px 11px;min-height:32px;border-radius:12px;background:var(--c-main-soft);color:var(--c-main);border:1px solid transparent;text-align:left;max-width:100%;word-break:break-word}
+.ph-chip.on{border-color:var(--c-main);font-weight:600}
+.ph-chip:active{background:var(--c-main);color:#fff}
 .abar{flex:0 0 auto;display:flex;gap:8px;align-items:center;padding:8px 12px calc(var(--sab) + 8px);background:#fff;border-top:1px solid var(--c-line)}
 .abar input{flex:1;min-width:0;border:1px solid var(--c-line);border-radius:20px;padding:10px 14px;outline:none}
 .abar input:focus{border-color:var(--c-main)}
@@ -458,7 +466,7 @@ const hhmm = ts => { if(!ts) return ''; const d=new Date(ts); return pad2(d.getH
 const dtShort = ts => { if(!ts) return ''; const d=new Date(ts); return pad2(d.getMonth()+1)+'/'+pad2(d.getDate())+' '+hhmm(ts); };
 const dtFull = ts => { if(!ts) return ''; return new Date(ts).getFullYear()+'/'+dtShort(ts); };
 const dtLocal = ts => { const d=new Date(ts); return isoToDate(d)+'T'+hhmm(d); };
-const APP_VER = '2.21.1';
+const APP_VER = '2.22.0';
 function cyrb53(str, seed = 0){ let h1=0xdeadbeef^seed, h2=0x41c6ce57^seed;
   for(let i=0,ch;i<str.length;i++){ ch=str.charCodeAt(i); h1=Math.imul(h1^ch,2654435761); h2=Math.imul(h2^ch,1597334677); }
   h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
@@ -1819,6 +1827,12 @@ async function addTodo(pid, text, due='', dueTime='', rule='', time='', createdA
 function renderMore(){
   const m = state.meta;
   const chg = m.changes||0;
+  /* 主屏应用在 iPhone 上竖着打开时页面可能比屏幕矮一截（底栏下面露一条空白）：这里量出来，在版本号上面提示一句怎么恢复（v2.22.0） */
+  const screenGap = (()=>{ try{
+    const st = navigator.standalone === true || (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches));
+    if(!st || !window.screen) return 0;
+    const port = innerHeight >= innerWidth, sh = port ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+    return sh - innerHeight; }catch(e){ return 0; } })();
   $('#view-more').innerHTML = `
   <div class="card" style="display:flex;align-items:center;gap:10px;padding:12px 14px">
     <div style="flex:1"><div style="font-size:12px;color:var(--c-sub)">当前科室（轮转语境）</div><div style="font-size:16px;font-weight:600">${esc(curDept()||'未设置')}</div></div>
@@ -1850,6 +1864,8 @@ function renderMore(){
     <b>换设备写数据前</b>，先确认另一台没在同时改（没有云同步）。两台各存了一份时，用「恢复 / 导入备份」把备份合进来，同一个患者不会重复建。<br>
     <b>隐私：</b>含真实姓名的数据别截图外发；PIN 只防旁人随手翻看，不是加密。
   </div>
+  /* 主屏应用在 iPhone 上竖着打开时页面可能比屏幕矮一截（底栏下面露一条空白）：这里量出来，在版本号上面提示一句怎么恢复 */
+  ${screenGap > 2 && screenGap <= 120 ? `<div class="tip" style="margin:0 0 6px;text-align:center">⚠️ 页面没有撑满屏幕（页面高 ${innerHeight}，屏幕高 ${innerHeight + screenGap}），底栏下面会多一条空白。把手机横过来再竖回去一次通常就恢复；还不行就把这一页截图发我。</div>` : ''}
   <div style="text-align:center;color:#aab6b1;font-size:12px;padding:6px 0 14px">海马 Hippocampus v${APP_VER}</div>`;
   $('#mi-export').onclick = exportBackup;
   const mod = $('#mi-od'); if(mod) mod.onclick = odBackup;
@@ -2860,6 +2876,27 @@ function addMenuSheet(){
       el.querySelector('#am-one').onclick = ()=>{ closeSheet(); patientSheet(null); };
     }});
 }
+/* v2.22.0：诊断、手术 / 计划两栏的"目录"。不另建库：本科室患者这两栏里写过的写法自动收集起来（用得多的在前），
+   改哪一栏时列在输入框下面，点一下就填上，不用每次重新打字；写错的那条把患者的记录改了，目录里就没有了 */
+const PHRASE_FIELDS = ['diagnosis', 'surgery'];
+function usedPhrases(field){
+  if(!PHRASE_FIELDS.includes(field)) return [];
+  const cnt = new Map();
+  for(const p of state.patients){ if(!inCurDept(p)) continue; const v = String(p[field]||'').trim(); if(v) cnt.set(v, (cnt.get(v)||0) + 1); }
+  return [...cnt.entries()].sort((a,b) => b[1] - a[1] || b[0].localeCompare(a[0], 'zh')).map(x => x[0]).slice(0, 12);
+}
+function phraseChipsHtml(field, inputSel, cur){
+  const list = usedPhrases(field), c = String(cur||'').trim(); if(!list.length) return '';
+  return `<div class="tip" style="margin:8px 0 0">本科室用过的写法（用得多的在前），点一下就填上：</div>
+    <div class="ph-chips" data-for="${inputSel}">${list.map(v=>`<button type="button" class="ph-chip${v===c?' on':''}">${esc(v)}</button>`).join('')}</div>`;
+}
+function bindPhraseChips(root){
+  root.querySelectorAll('.ph-chips[data-for]').forEach(box=>{
+    const inp = root.querySelector(box.dataset.for); if(!inp) return;
+    box.querySelectorAll('.ph-chip').forEach(b=> b.onclick = ()=>{ inp.value = b.textContent; inp.dispatchEvent(new Event('input', {bubbles:true}));   // 点了不弹键盘，只是把字填进去
+      box.querySelectorAll('.ph-chip').forEach(x=> x.classList.toggle('on', x===b)); });
+  });
+}
 /* 单改一项：患者页「概览」里点哪一项就只改哪一项，不用打开整张表。
    既往疾病那一栏留空＝每次按「病史 → 既往史」自动提炼；写了"无"或自己的写法就以这里为准 */
 const PT_FIELDS = {
@@ -2877,6 +2914,7 @@ function fieldSheet(p, field){
     : `<input id="fs-v" type="${F.type==='date'?'date':'text'}" value="${esc(cur)}" placeholder="${esc(F.ph||'')}">`;
   sheet({ title:'✎ 改'+F.k+' · '+ptName(p), okText:'保存',
     body:`<div class="form"><label>${F.k}</label>${input}
+      ${phraseChipsHtml(field, '#fs-v', cur)}
       ${field==='past'?`<div class="tip" style="margin-top:8px">这一栏就是病区卡片上显示的那一行：只写真患有、有临床意义的病（高血压、糖尿病、冠心病这类），没有就写“无”。<br>留空＝按「病史 → 既往史」自动提炼${auto?('，现在提炼出来的是：'+esc(auto)):''}。</div>
       ${auto?`<button class="btn ghost sm" id="fs-auto" style="margin-top:6px">用提炼的「${esc(auto)}」</button>`:''}`:''}
       </div>`,
@@ -2888,19 +2926,21 @@ function fieldSheet(p, field){
       toast('已保存'); return true;
     },
     onMount: el=>{
+      bindPhraseChips(el);
       const b = el.querySelector('#fs-auto'); if(b) b.onclick = ()=>{ el.querySelector('#fs-v').value = auto; };
     }});
 }
 /* 病区卡片上的「改」：不进患者页，直接改最常变的四栏（诊断、既往疾病、手术 / 计划、备注） */
 function quickSheet(p){
   if(!p) return;
-  const f = (k, lab, ph) => `<label>${lab}</label><input id="qk-${k}" value="${esc(p[k]||'')}" placeholder="${ph}">`;
+  const f = (k, lab, ph) => `<label>${lab}</label><input id="qk-${k}" value="${esc(p[k]||'')}" placeholder="${ph}">${phraseChipsHtml(k, '#qk-'+k, p[k])}`;
   sheet({ title:'✎ 快速更新 · '+ptName(p), okText:'保存',
     body:`<div class="form">${f('diagnosis','诊断','如 肺结节')}
       ${f('past','既往疾病（几个病用顿号隔开；没有就写“无”；留空＝按病史自动提炼）','如 高血压、2型糖尿病')}
       ${f('surgery','手术 / 计划','如 拟胸腔镜肺结节切除')}
       <label>备注</label><textarea id="qk-note" style="min-height:64px">${esc(p.note||'')}</textarea>
       <div class="tip">只改要改的那一栏就行，其它栏不动。床号、日期、性别年龄、风险这些，进患者页点「全部信息」改。</div></div>`,
+    onMount: el=> bindPhraseChips(el),
     onOk: async el=>{
       p.diagnosis = el.querySelector('#qk-diagnosis').value.trim();
       p.past = el.querySelector('#qk-past').value.trim() || null;
@@ -2986,10 +3026,10 @@ function patientSheet(existId){
       <div class="sect full"><span>诊疗</span></div>
       <div><label>入科日期</label><input type="date" id="f-adm" value="${p&&p.admission?esc(p.admission):today()}"></div>
       <div><label>手术日期</label><input type="date" id="f-opdate" value="${p&&p.opDate?esc(p.opDate):''}"></div>
-      <div class="full"><label>诊断</label><input id="f-dx" value="${p?esc(p.diagnosis||''):''}" placeholder="如 肺结节 / 胃食管反流病"></div>
+      <div class="full"><label>诊断</label><input id="f-dx" value="${p?esc(p.diagnosis||''):''}" placeholder="如 肺结节 / 胃食管反流病">${phraseChipsHtml('diagnosis', '#f-dx', p&&p.diagnosis)}</div>
       <div class="full"><label>既往疾病（病区卡片上显示的那一行）</label><input id="f-past" value="${p?esc(p.past||''):''}" placeholder="如 高血压、2型糖尿病">
         <div class="tip" style="margin-top:4px">几个病用顿号隔开。留空＝按「病史 → 既往史」自动提炼；确认没有就写“无”</div></div>
-      <div class="full"><label>手术 / 计划</label><input id="f-op" value="${p?esc(p.surgery||''):''}" placeholder="如 拟胸腔镜肺结节切除"></div>
+      <div class="full"><label>手术 / 计划</label><input id="f-op" value="${p?esc(p.surgery||''):''}" placeholder="如 拟胸腔镜肺结节切除">${phraseChipsHtml('surgery', '#f-op', p&&p.surgery)}</div>
       <div><label>VTE 风险</label><select id="f-vte">${riskOpts(p&&p.vte)}</select></div>
       <div><label>出血风险</label><select id="f-bleed">${riskOpts(p&&p.bleed)}</select></div>
       ${p?`<div class="sect full"><span>状态</span></div>
@@ -3005,6 +3045,7 @@ function patientSheet(existId){
     </div>`,
     footer:`<button class="btn line" data-f="cancel">取消</button><button class="btn ok" data-f="save">保存</button>`,
     onMount: el=>{
+      bindPhraseChips(el);
       el.querySelector('[data-f=cancel]').onclick = ()=> el._close();
       el.querySelector('[data-f=save]').onclick = save;
       const st = el.querySelector('#f-st');
