@@ -458,7 +458,7 @@ const hhmm = ts => { if(!ts) return ''; const d=new Date(ts); return pad2(d.getH
 const dtShort = ts => { if(!ts) return ''; const d=new Date(ts); return pad2(d.getMonth()+1)+'/'+pad2(d.getDate())+' '+hhmm(ts); };
 const dtFull = ts => { if(!ts) return ''; return new Date(ts).getFullYear()+'/'+dtShort(ts); };
 const dtLocal = ts => { const d=new Date(ts); return isoToDate(d)+'T'+hhmm(d); };
-const APP_VER = '2.21.0';
+const APP_VER = '2.21.1';
 function cyrb53(str, seed = 0){ let h1=0xdeadbeef^seed, h2=0x41c6ce57^seed;
   for(let i=0,ch;i<str.length;i++){ ch=str.charCodeAt(i); h1=Math.imul(h1^ch,2654435761); h2=Math.imul(h2^ch,1597334677); }
   h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
@@ -956,16 +956,20 @@ const PMH_SUFFIX = /(病|炎|癌|瘤|肉瘤|白血病|综合征|衰竭|功能不
 const PMH_JUNK = /(过敏|家族|遗传|传染|手术|外伤|输血|接种|吸烟|饮酒|烟酒|病史|并发症|后遗症|适应[症证]|禁忌[症证]|诊疗|治疗|口服|注射|控制|复查|随访|最高|平时|平素|目前|近日|入院|未诉|异常|正常|体健|心脑血管病|慢性病|基础病|职业病|常见病|多发病|症状|既往|否认|起病|发病|因病|治病|看病|病变|病重|病危|病人|病程|病房|病历|病案|疾病|炎症)/;
 /* 病名开头是这些词的（偶有胸闷、反复腹痛）是症状不是病名 */
 const PMH_JUNK_START = /^(偶有|常有|时有|曾有|反复|逐渐|出现|伴有|伴|合并|平素|既往|多年|近年|近期|目前|现已|已|曾|可|尚|偶)/;
-/* 小手术不算有意义的既往情况 */
-const PMH_SMALL_PROC = /白内障|阑尾|剖宫产|剖腹产|结扎|包皮|拔牙|痣|输卵管|引产|人流|流产|上环|取环|镶牙|种植牙|拔管|造瘘还纳/;
+/* 手术史照写（v2.21.1：阑尾、剖宫产、白内障这些也写——他 2026-12-19 说"手术史为什么不写"）；
+   只有避孕、怀孕相关的私密操作和牙科小处置不写（查房时卡片别人也看得见） */
+const PMH_PRIVATE_PROC = /人流|流产|引产|上环|取环|结扎|包皮|输卵管|拔牙|镶牙|种植牙|拔管/;
 function pmhProc(body, st){
   const s0 = body.trim().replace(/^\d+\s*(余)?\s*(年|个月|月|周|天)(以)?前/, '').replace(/^\d{4}\s*年/, '').trim();
   let name = '';
   let m = /(?:行|做了|做过|进行了)([^，,。；;：:]{1,18}?术)\s*(后|之后)?/.exec(s0);
   if(m) name = m[1].length < 2 ? '' : m[1] + (m[1].endsWith('术') ? '后' : '术后');   // "支架植入术"＋后＝"支架植入术后"；"手""手术"不成名字
   else { m = /^([\u4e00-\u9fa5A-Za-z（）()]{1,20}?术后)/.exec(s0); if(m) name = m[1]; }
-  if(!name || PMH_SMALL_PROC.test(name)) return '';
-  return st(body.indexOf(name.slice(0, 2))) === 'aff' ? name : '';
+  if(!name || PMH_PRIVATE_PROC.test(name)) return '';
+  const s = st(body.indexOf(name.slice(0, 2)));
+  if(s === 'aff') return name;
+  // 前面是"否认……"，可这一小句另起一件事、明写着哪年做了什么手术的，照算（"否认高血压、糖尿病，2008年行阑尾切除术"）；家里人的仍不算
+  return (s === 'neg' && /^(\d{4}\s*年|\d+\s*(余)?\s*(年|个月|月|周|天)(以)?前|于|曾于|曾行|行|做了|做过|进行了)/.test(body.trim())) ? name : '';
 }
 function pmhUnknown(body, st){
   const s = body.trim().replace(/^\d+\s*(余)?\s*(年|个月|月|周|天)(以)?前/, '').trim();
@@ -988,6 +992,10 @@ function pmhTidy(a){
     if(x==='脑血管病' && has(y => y!=='脑血管病' && /脑|卒中|短暂性/.test(y))) return false;
     if(x==='心律失常' && has(y => y!=='心律失常' && /房颤|房扑|早搏|心动过速|心动过缓|传导阻滞|病态窦房结/.test(y))) return false;
     if(PMH_GENERIC.includes(x) && has(y => y!==x && y.includes(x))) return false;
+    // 已经被某台手术解决的炎症不单记（"急性阑尾炎，行阑尾切除术"只写"阑尾切除术后"）。病名去掉"急慢性"和"炎"以后至少两个字、
+    // 又正好出现在手术名里才算；乙肝、丙肝这类不会因为开一刀就没了的不在此列
+    if(/炎$/.test(x) && !/^(乙肝|丙肝|病毒性)/.test(x)){ const core = x.replace(/^(急性|亚急性|慢性)/, '').replace(/炎$/, '');
+      if(core.length >= 2 && has(y => /术后$/.test(y) && y.includes(core))) return false; }
     return true;
   });
 }
@@ -995,14 +1003,20 @@ function condensePast(text){
   const out = [];
   const push = n => { n = String(n||'').replace(/\s+/g, ''); if(n && !out.includes(n)) out.push(n); };
   for(let sent of String(text||'').replace(/\r/g, '\n').split(/[。；;\n]/)){
-    sent = sent.trim(); if(!sent || PMH_SKIP_SENT.test(sent)) continue;
+    sent = sent.trim(); if(!sent) continue;
+    if(PMH_SKIP_SENT.test(sent)){
+      // 以"手术史：…""手术外伤史：…"开头的整句：以前整句不看；现在手术史要写，所以只去掉开头这一栏的名字，接着往下看
+      const lab = /^\s*(手术外伤史|手术史)[：:]?\s*/.exec(sent);
+      if(!lab) continue;
+      sent = sent.slice(lab[0].length).trim(); if(!sent) continue;
+    }
     const cues = [...sent.matchAll(PMH_CUE)].map(m => ({ i: m.index, t: m[1] ? 'neg' : m[2] ? 'self' : m[3] ? 'aff' : m[4] ? 'fam' : 'skip' }));
     // 某个位置上提到的病算不算：看它前面最近的提示词。进了"家里人的"那一段，后面的"有、患有"不算翻回来
     // （"父亲有高血压，母亲有糖尿病"整句都是家里人的），只有"本人"才翻回来；前面没有提示词、同一小句后面
     // 紧跟"家族"之类的（"冠心病家族史"），也算家里人的。逗号后面接着写的，沿用前面的提示词（宁可漏、不可错）
-    const stateAt = i => {
+    const stateAt = (i, from) => {
       let st = 'aff';
-      for(const c of cues){ if(c.i >= i) break; if(st === 'fam' && c.t === 'aff') continue; st = (c.t === 'self' ? 'aff' : c.t); }
+      for(const c of cues){ if(c.i >= i) break; if(from !== undefined && c.i < from) continue; if(st === 'fam' && c.t === 'aff') continue; st = (c.t === 'self' ? 'aff' : c.t); }
       if(st === 'aff'){ const nx = cues.find(c => c.i >= i);                 // "有心脏病家族史"：病名后面同一小句里紧跟"家族"，也是家里人的
         if(nx && nx.t === 'fam' && !/[，,：:]/.test(sent.slice(i, nx.i))) return 'fam'; }
       return st;
@@ -1011,18 +1025,22 @@ function condensePast(text){
     const clauses = []; let pos = 0;
     for(const cm of sent.matchAll(/[，,：:]+/g)){ clauses.push({ s: pos, e: cm.index }); pos = cm.index + cm[0].length; }
     clauses.push({ s: pos, e: sent.length });
+    let resetFrom;   // 上一小句只是"手术史"这样的栏目标题（"高血压10年，手术外伤史：2018年行阑尾切除术"）：下一小句重新按本人的、肯定的算
     for(const c of clauses){
       const body = sent.slice(c.s, c.e); if(!body.trim()) continue;
-      const st = i => stateAt(c.s + i);
+      if(/^(手术外伤史|手术史)$/.test(body.trim())){ resetFrom = c.e; continue; }
+      const from = resetFrom; resetFrom = undefined;
+      const stAt = i => stateAt(i, from);
+      const st = i => stAt(c.s + i);
       const ts = terms.filter(t => t.index >= c.s && t.index < c.e);
       const proc = pmhProc(body, st);
       if(proc){                                     // 这一小句写的是手术：记"××术后"。手术名里带着病名的（"行胃癌根治术"）不再单记病名；
-        for(const t of ts) if(!proc.includes(t.groups.base) && stateAt(t.index) === 'aff') push(pmhCanon(t.groups.mod, t.groups.base));   // 病名是做手术的原因的（"因冠心病行支架植入术"），病名照记
+        for(const t of ts) if(!proc.includes(t.groups.base) && stAt(t.index) === 'aff') push(pmhCanon(t.groups.mod, t.groups.base));   // 病名是做手术的原因的（"因冠心病行支架植入术"），病名照记
         push(proc);
         continue;
       }
       for(const t of ts){
-        if(stateAt(t.index) !== 'aff') continue;
+        if(stAt(t.index) !== 'aff') continue;
         const after = sent.slice(t.index + t[0].length);
         if(/^\s*(五项|三项|两对半|表面抗原|表面抗体|e抗原|e抗体|核心抗体|菌素|抗体|因子|试验|疫苗|筛查|检测|DNA|病毒载量|标志物|病毒复制)/i.test(after)) continue;   // 化验项目，不是病
         if(/^\s*[^，,。；;]{0,8}阴性/.test(after)) continue;                                   // "……检测阴性"
@@ -2894,6 +2912,7 @@ function quickSheet(p){
 }
 /* 编辑病史：一整页（四栏原文如实记录）；页底同步显示"病区卡片上的既往疾病"会提炼成什么，想用自己的写法可以在那里改 */
 function hxEditPage(p){
+  p = typeof p === 'string' ? ptById(p) : p;   // 传患者编号或患者记录都行；找不到就不开（免得开出一张空表、一保存把病史冲成空白）
   if(!p) return;
   const hh = p.history||{};
   openPage({ title:'编辑病史 · '+ptName(p), confirmLeave:'病史有改动还没保存，要放弃吗？',
