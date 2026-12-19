@@ -84,13 +84,14 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 14px 20
 
 /* 患者卡片 */
 .pt{display:flex;align-items:center;gap:12px;padding:13px 14px}
-.pt .bed{min-width:52px;text-align:center}
-.pt .bed .n{font-size:21px;font-weight:800;color:var(--c-main);line-height:1.15}
+.pt .bed{flex:0 0 auto;min-width:52px;text-align:center}
+.pt .bed .n{font-size:21px;font-weight:800;color:var(--c-main);line-height:1.15;white-space:nowrap}
 .pt .bed .t{font-size:11px;color:var(--c-sub)}
+.pt .bed .nm{font-size:15px;font-weight:700;line-height:1.3;margin-top:5px;word-break:break-all;max-width:88px}   /* 姓名放到床号下面（v2.22.1）；很长的姓名折成两行，不把中间的文字挤窄 */
 .pt .mid{flex:1;min-width:0}
-.pt .mid .name{font-size:17px;font-weight:700;display:flex;flex-wrap:wrap;align-items:center}
+.pt .mid .who{font-size:12px;color:var(--c-sub);line-height:1.4;display:flex;flex-wrap:wrap;align-items:center}
 .pt .mid .il{font-size:13px;color:var(--c-text);margin-top:2px;display:flex;gap:6px;line-height:1.4}
-.pt .mid .il .k{flex:0 0 48px;font-size:11px;color:var(--c-sub);padding-top:1px}
+.pt .mid .il .k{flex:0 0 50px;font-size:11px;color:var(--c-sub);padding-top:1px}
 .pt .mid .il .v{flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all}
 .pt .mid .il .mut{color:var(--c-sub)}
 .pt .mid .note{font-size:12px;color:var(--c-warn);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
@@ -293,8 +294,8 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 14px 20
 .kv-edit .v.empty{color:var(--c-sub);font-size:14px}
 .kv-edit .pen{flex:0 0 auto;color:#b9c6c1;font-size:14px;padding:2px 0 2px 4px}
 .auto-tag{display:inline-block;font-size:11px;line-height:16px;padding:0 5px;border-radius:4px;background:#eef0ef;color:var(--c-sub);margin-left:6px;vertical-align:1px;white-space:nowrap}
-.pt .side .qe{margin-top:6px;font-size:12px;color:var(--c-main);border:1px solid var(--c-line);border-radius:8px;padding:6px 10px;min-height:30px;display:inline-flex;align-items:center;background:#fff}
-.pt .side .bk{margin-top:6px;font-size:12px;color:#8e1b0f;border:1px solid #f0cfc9;border-radius:8px;padding:6px 10px;min-height:30px;display:inline-flex;align-items:center;background:#fff}
+.pt .side .qe{margin-top:6px;font-size:12px;color:var(--c-main);border:1px solid var(--c-line);border-radius:8px;padding:6px 10px;min-height:30px;display:flex;align-items:center;justify-content:center;background:#fff}
+.pt .side .bk{margin-top:6px;font-size:12px;color:#8e1b0f;border:1px solid #f0cfc9;border-radius:8px;padding:6px 10px;min-height:30px;display:flex;align-items:center;justify-content:center;background:#fff}
 .status-tag.icu{background:#fbeeeb;color:#8e1b0f}
 .quick-entrys{flex-wrap:wrap}
 .quick-entrys .ent{flex:1 1 18%;min-width:70px;white-space:nowrap;padding:11px 2px}
@@ -466,7 +467,7 @@ const hhmm = ts => { if(!ts) return ''; const d=new Date(ts); return pad2(d.getH
 const dtShort = ts => { if(!ts) return ''; const d=new Date(ts); return pad2(d.getMonth()+1)+'/'+pad2(d.getDate())+' '+hhmm(ts); };
 const dtFull = ts => { if(!ts) return ''; return new Date(ts).getFullYear()+'/'+dtShort(ts); };
 const dtLocal = ts => { const d=new Date(ts); return isoToDate(d)+'T'+hhmm(d); };
-const APP_VER = '2.22.0';
+const APP_VER = '2.22.1';
 function cyrb53(str, seed = 0){ let h1=0xdeadbeef^seed, h2=0x41c6ce57^seed;
   for(let i=0,ch;i<str.length;i++){ ch=str.charCodeAt(i); h1=Math.imul(h1^ch,2654435761); h2=Math.imul(h2^ch,1597334677); }
   h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
@@ -741,28 +742,30 @@ function renderWard(){
   const en=$('#ent-notes'); if(en) en.onclick = openNotesPage;
   const eh=$('#ent-hand'); if(eh) eh.onclick = openHandPage;
 }
-/* 病区卡片：床号｜姓名＋既往疾病、诊断两行＋备注｜右上角性别年龄和"现在是哪一天"（可点定手术日）＋「改」。
-   既往疾病只写真患有、有临床意义的病，没有就不写这一行（见 condensePast）。暂转 ICU 的卡片带「转回病区」 */
+/* 病区卡片（v2.22.1 改版）：左边床号、床号下面是姓名｜中间从上到下：性别·年龄（去向标签也在这行）、既往疾病、诊断、手术 / 计划各占一行、备注｜
+   右上角"现在是哪一天"（可点定手术日）＋「改」。既往疾病只写真患有、有临床意义的病，没有就不写这一行（见 condensePast）；
+   手术 / 计划没填也不写这一行，诊断没填写"未填"。暂转 ICU 的卡片带「转回病区」 */
 function ptCard(p){
   const inW = p.status==='在院';
   const n = inW ? openTodos(p.id).length + openOrders(p.id).length : 0;   // 已出院 / 转科 / 转 ICU 的患者不显示待办角标（他们的待办不计入病区汇总）
   const st = inW ? '' :
     `<span class="status-tag ${p.status==='已出院'?'out':p.status==='转ICU'?'icu':'trans'}">${esc(statusLabel(p))}${p.dischargedAt?' '+dtShort(p.dischargedAt):''}</span>`;
-  const sideTxt = [p.sex, p.age].filter(Boolean).join(' · ');
-  const past = pastDx(p), dx = [p.diagnosis, p.surgery].filter(Boolean).join(' ｜ ');
+  const who = [p.sex, p.age].filter(Boolean).join(' · ');
+  const past = pastDx(p), dx = String(p.diagnosis||'').trim(), sg = String(p.surgery||'').trim();
   const stays = p.icuStays||[];
   const icuLine = (p.status!=='转ICU' && stays.length) ? icuStayTxt({ icuStays: stays.slice(-1) }) : '';   // 刚从 ICU 回来的，卡片上留一行；人还在 ICU 时不写这一行（角标上已有去的时间）
+  const sideHtml = `${dayChip(p)}${p.status==='转科'&&p.transDept?`<div class="s1" style="margin-top:2px">转往 ${esc(p.transDept)}</div>`:''}${inW?`<button class="qe" data-qe="${p.id}">✎ 改</button>`:p.status==='转ICU'?`<button class="bk" data-back="${p.id}">转回病区</button>`:''}`;   // 右栏：已出院的患者这一栏是空的，空着就不画（正文好用满这一栏的宽度）
   return `<div class="card pt" data-id="${p.id}">
-    <div class="bed"><div class="n">${esc(p.bed||'—')}</div><div class="t">床</div></div>
+    <div class="bed"><div class="n">${esc(p.bed||'—')}</div><div class="t">床</div><div class="nm">${esc(p.name||'未命名')}</div></div>
     <div class="mid">
-      <div class="name">${esc(p.name||'未命名')}${st}</div>
+      ${(who||st)?`<div class="who">${who?`<span>${esc(who)}</span>`:''}${st}</div>`:''}
       ${past?`<div class="il"><span class="k">既往疾病</span><span class="v">${esc(past)}</span></div>`:''}
       <div class="il"><span class="k">诊断</span><span class="v${dx?'':' mut'}">${esc(dx||'未填')}</span></div>
+      ${sg?`<div class="il"><span class="k">手术/计划</span><span class="v">${esc(sg)}</span></div>`:''}
       ${icuLine?`<div class="il"><span class="k">曾转 ICU</span><span class="v">${esc(icuLine)}</span></div>`:''}
       <div class="note">${esc(p.note||'')}</div>
     </div>
-    <div class="side">${sideTxt?`<div class="s1">${sideTxt}</div>`:''}${dayChip(p)}${p.status==='转科'&&p.transDept?`<div class="s1" style="margin-top:2px">转往 ${esc(p.transDept)}</div>`:''}
-      ${inW?`<button class="qe" data-qe="${p.id}">✎ 改</button>`:p.status==='转ICU'?`<button class="bk" data-back="${p.id}">转回病区</button>`:''}</div>
+    ${sideHtml?`<div class="side">${sideHtml}</div>`:''}
     ${n?`<span class="badge">${n}</span>`:''}
   </div>`;
 }
