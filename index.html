@@ -321,6 +321,16 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 14px 20
 .msg.a .muted{color:var(--c-sub);font-size:12px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .chip{font-size:12px;padding:5px 10px;border-radius:14px;background:var(--c-main-soft);color:var(--c-main)}
+/* v2.22.2：AI 助理页最上面一排入口按钮（语音记录 / 整理病史 / 拍照整理病史 / 拍单识别 / 病历修改建议 / 拍照建档）；
+   窄屏（不到 420 点宽）一排放不下三个，改成一排两个，免得字被截成省略号 */
+.aient{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 14px}
+.aient button{font-family:inherit;font-size:13px;line-height:1.3;padding:10px 6px;min-height:42px;border-radius:12px;border:1px solid var(--c-line);background:var(--c-card);color:var(--c-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aient button:active{background:var(--c-main-soft)}
+@media (max-width:419px){ .aient{grid-template-columns:repeat(2,1fr)} }
+/* 选患者面板里的一行 */
+.pkrow{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;text-align:left;background:var(--c-card);border:1px solid var(--c-line);border-radius:12px;padding:9px 12px;margin-top:8px;font-size:15px;font-family:inherit;color:var(--c-text)}
+.pkrow .s{margin-left:auto;font-size:12px;color:var(--c-sub);white-space:nowrap}
+.pkrow:active{background:var(--c-main-soft)}
 /* v2.22.0：诊断、手术 / 计划两栏的"目录"——本科室用过的写法，点一下填进上面的输入框 */
 .ph-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .ph-chip{font-size:13px;line-height:1.35;padding:7px 11px;min-height:32px;border-radius:12px;background:var(--c-main-soft);color:var(--c-main);border:1px solid transparent;text-align:left;max-width:100%;word-break:break-word}
@@ -467,7 +477,7 @@ const hhmm = ts => { if(!ts) return ''; const d=new Date(ts); return pad2(d.getH
 const dtShort = ts => { if(!ts) return ''; const d=new Date(ts); return pad2(d.getMonth()+1)+'/'+pad2(d.getDate())+' '+hhmm(ts); };
 const dtFull = ts => { if(!ts) return ''; return new Date(ts).getFullYear()+'/'+dtShort(ts); };
 const dtLocal = ts => { const d=new Date(ts); return isoToDate(d)+'T'+hhmm(d); };
-const APP_VER = '2.22.1';
+const APP_VER = '2.22.2';
 function cyrb53(str, seed = 0){ let h1=0xdeadbeef^seed, h2=0x41c6ce57^seed;
   for(let i=0,ch;i<str.length;i++){ ch=str.charCodeAt(i); h1=Math.imul(h1^ch,2654435761); h2=Math.imul(h2^ch,1597334677); }
   h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
@@ -3876,26 +3886,18 @@ function aiSheet(){
 }
 
 /* --- AI 整理病史 --- */
-/* --- AI 助理：患者详情页统一 AI 入口（语音 / 粘贴病史 / 拍照病史 / 拍单） --- */
-/* --- 患者详情页统一 AI 入口（说一句话 / 语音 / 粘贴病史 / 拍照病史 / 拍单 / 病历修改建议）。p 可为空（从病区页进来） --- */
-function aiHubSheet(p){
-  const hasKey = !!aiKeyFor();
-  const provName = (provById(state.meta.aiProv||'')||AI_PROVIDERS[3]).name;
-  const b = (id, label) => `<button class="btn ghost block" id="${id}" style="margin-top:10px">${label}</button>`;
-  sheet({ title:'🤖 AI 助理 · '+(p?ptName(p):'病区'), hideOk:true,
-    body:`<div class="form">
-      <button class="btn block" id="ah-agent">💬 说一句话（推荐）</button>
-      <div class="tip" style="margin:6px 0 0">加待办、开医嘱、改去向、写病程、问问题，一句话就行；AI 先列清单，你确认了才写进去</div>
-      ${b('ah-voice','🎙️ 语音记录（录音 / 导入录音 / 听写）')}
-      ${p?b('ah-hx','📝 整理病史（粘贴文字）')+b('ah-hxphoto','📷 拍照整理病史')+b('ah-exam','📷 拍单识别')+b('ah-review','📝 病历修改建议（贴原文或拍照）'):'<div class="tip" style="margin-top:8px">整理病史、拍单识别、病历修改建议要对着某一位患者做：先进那位患者的页面再点「AI 助理」。</div>'}
-      <div class="tip" style="margin-top:10px">${hasKey ? '当前：'+esc(provName)+' · '+esc(aiModels().chat)+'（指令与套路按 Provider 设置生效）' : '⚠️ 未配置 API Key——到「我的 → Provider」配置后即可使用'}</div></div>`,
-    onMount: el=>{
-      el.querySelector('#ah-agent').onclick = ()=>{ closeSheet(); agentPage(p ? p.id : null); };
-      el.querySelector('#ah-voice').onclick = ()=>{ closeSheet(); voiceSheet(); };
-      const go = (id, f) => { const x = el.querySelector(id); if(x) x.onclick = ()=>{ closeSheet(); f(); }; };
-      go('#ah-hx', ()=> hxAISheet(p)); go('#ah-hxphoto', ()=> hxAIPhotoSheet(p));
-      go('#ah-exam', ()=> examAISheet(p)); go('#ah-review', ()=> reviewSheet(p));
-    }});
+/* --- AI 的各个功能都从「AI 助理」页最上面那一排按钮进（见 agentPage 里的 AI_ENTRIES）：语音记录、整理病史、拍照整理病史、拍单识别、病历修改建议、拍照建档。
+ *     v2.21.0 把它们收成 AI 助理页最下面的一行灰色小字，从病区页进去时还进不了后面四个——他 12-19 说“AI 识别照片的入口不见了，其他功能形同虚设”，v2.22.2 改回按钮 --- */
+/* 整理病史、拍照病史、拍单识别、病历修改建议要对着某一位患者做。从病区页进 AI 助理时没有指定患者，先在这里点一位（v2.22.2 加）。
+   列的是本科室的患者：在院、暂转 ICU 的在前（按床号），已出院 / 转科的在后并带去向 */
+function pickPtSheet(title, cb){
+  const pts = state.patients.filter(inCurDept).sort(sortPt);
+  if(!pts.length) return toast('先在病区建患者');
+  const live = pts.filter(p=>p.status==='在院'||p.status==='转ICU'), gone = pts.filter(p=>p.status!=='在院'&&p.status!=='转ICU');
+  const row = p => `<button class="pkrow" data-pk="${p.id}"><span>${esc(ptName(p))}</span><span class="s">${esc([p.sex, p.age].filter(Boolean).join(' '))}</span>${p.status!=='在院'?`<span class="status-tag ${p.status==='转ICU'?'icu':'out'}">${esc(statusLabel(p))}</span>`:''}</button>`;
+  sheet({ title, hideOk:true,
+    body:`<div class="form">${live.map(row).join('')}${gone.length?`<div class="tip" style="margin:14px 0 0">已出院 / 转科</div>${gone.map(row).join('')}`:''}</div>`,
+    onMount: el=>{ el.querySelectorAll('[data-pk]').forEach(b=> b.onclick = ()=>{ const p = ptById(b.dataset.pk); closeSheet(); if(p) cb(p); }); } });
 }
 function hxAISheet(p){
   if(needKey()) return;
@@ -4402,19 +4404,30 @@ async function runProgress(p, material, tell){
     progressEntrySheet(p, out.trim(), true);
   }catch(err){ if(tell) tell('起草失败：'+err.message); else toast('起草失败：'+err.message); }
 }
+/* AI 助理页最上面那一排入口（v2.22.2）。pt＝这件事要对着某一位患者做——从病区页进来时没指定患者，先弹选患者面板；
+   ward＝只在从病区页进来时出现（拍照建档 / 核对病区是对着整个病区的） */
+const AI_ENTRIES = [
+  { id:'voice',    name:'语音记录',     label:'🎙️ 语音记录',     go: ()=> voiceSheet() },
+  { id:'hx',       name:'整理病史',     label:'📝 整理病史',     pt:true, go: p=> hxAISheet(p) },
+  { id:'hxphoto',  name:'拍照整理病史', label:'📷 拍照整理病史', pt:true, go: p=> hxAIPhotoSheet(p) },
+  { id:'exam',     name:'拍单识别',     label:'📷 拍单识别',     pt:true, go: p=> examAISheet(p) },
+  { id:'review',   name:'病历修改建议', label:'📝 病历修改建议', pt:true, go: p=> reviewSheet(p) },
+  { id:'roster',   name:'拍照建档',     label:'📷 拍照建档',     ward:true, go: ()=> bulkPatientSheet() },
+];
 function agentPage(curId){
   if(needKey()) return;
   const curP = curId ? ptById(curId) : null;
+  const entries = AI_ENTRIES.filter(e=> curP ? !e.ward : true);
   let rec=null, chunks=[], timer=null, t0=0;
   const hello = curP
     ? '对着 '+ptName(curP)+' 说一句，比如「给他加个明早六点抽血的待办」「给他开个胸片」「给他写病程记录，查房说……」。不说床号就是指他。'
     : '说一句就行，比如「12床明早六点抽血、拍个胸片；13床停心电监护；15床明天出院前复查心电图」。我先列一张清单给你勾，你点「执行」才真的写进去。';
   openPage({ title:'🤖 AI 助理 · '+(curP?ptName(curP):(curDept()||'病区')), action:'清空', cls:'agent', footCls:'abar',
-    body:`<div class="chat" id="ag-chat">
+    body:`<div class="aient" id="ag-ents">${entries.map(e=>`<button data-fn="${e.id}">${e.label}</button>`).join('')}</div>
+      <div class="chat" id="ag-chat">
         <div class="msg a">${esc(hello)}<div class="muted" style="margin-top:6px">我只看得到床号和病情，看不到姓名、病历号。</div>
         <div class="chips">${(curP?['给他加待办','给他开医嘱','写病程记录']:['加待办','开医嘱','记进工作手册','谁的既往疾病里有高血压']).map(c=>`<button class="chip" data-chip="${esc(c)}">${esc(c)}</button>`).join('')}</div></div>
-      </div>
-      <div class="tip">其它 AI 功能：<span class="link" id="ag-hub">语音记录 / 整理病史 / 拍照病史 / 拍单识别 / 病历修改建议</span></div>`,
+      </div>`,
     footer:`<button class="rec" id="ag-rec" title="录一段（30 秒内），说完自动转写">🎙️</button><input id="ag-in" placeholder="说一句或打一句，回车发送" autocomplete="off" enterkeyhint="send"><button class="btn send" id="ag-send">发送</button>`,
     onMount: el=>{
       const inp = el.querySelector('#ag-in'), body = el.querySelector('.ubody'), chat = el.querySelector('#ag-chat');
@@ -4483,7 +4496,9 @@ function agentPage(curId){
       inp.onkeydown = e=>{ if(e.key==='Enter'){ e.preventDefault(); send(); } };
       el.querySelector('[data-up=act]').onclick = ()=>{ chat.innerHTML = ''; addMsg('a', esc(hello)); };
       el.querySelectorAll('[data-chip]').forEach(c=> c.onclick = ()=>{ inp.value = c.dataset.chip + (curP?'：':'：'); inp.focus(); });
-      el.querySelector('#ag-hub').onclick = ()=> aiHubSheet(curP);
+      // 最上面那排入口：要对着患者做的，从病区页进来（没有 curP）时先选患者
+      el.querySelectorAll('#ag-ents [data-fn]').forEach(b=> b.onclick = ()=>{ const e = entries.find(x=> x.id===b.dataset.fn); if(!e) return;
+        if(e.pt && !curP) pickPtSheet(e.name+'：给哪一位患者做', e.go); else e.go(curP); });
       // 录一段（30 秒内）→ 转写成文字填进输入框；也可以直接点键盘上的 🎤 听写（免费）
       const recBtn = el.querySelector('#ag-rec');
       recBtn.onclick = async ()=>{
